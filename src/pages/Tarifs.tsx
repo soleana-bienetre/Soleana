@@ -8,6 +8,7 @@ import {
   Hand,
   Wind,
   Droplets,
+  Sparkles,
   Tag,
   Info,
   ChevronDown,
@@ -41,6 +42,10 @@ const CATEGORY_CONFIG: Record<string, CategoryConfig> = {
     icon: <Star size={18} />,
     color: 'sand',
     promoNote: 'Forfait 2 zones : -20€\nForfait 3 zones : -30€\nForfait 4 zones : -40€',
+  },
+  'epilation-cire-femme': {
+    icon: <Sparkles size={18} />,
+    color: 'nude',
   },
   'soins-visage': {
     icon: <Leaf size={18} />,
@@ -379,8 +384,8 @@ export default function Tarifs() {
   return (
     <>
       <PageMeta
-        title="Tarifs soins & épilation laser Venerque | Soléana"
-        description="Tarifs Soléana à Venerque (31) : épilation laser, Kobido, soins du visage, massages et drainage. Prix clairs, sans surprise. Réservez en ligne."
+        title="Tarifs soins & épilation Venerque | Soléana"
+        description="Tarifs Soléana à Venerque (31) : épilation à la cire et au laser, Kobido, soins du visage, massages et drainage. Prix clairs, sans surprise. Réservez en ligne."
         url="https://www.soleana-bienetre.com/tarifs"
       />
       {/* ── Hero ── */}
