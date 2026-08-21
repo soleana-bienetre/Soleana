@@ -43,6 +43,10 @@ const CATEGORY_CONFIG: Record<string, CategoryConfig> = {
     color: 'sand',
     promoNote: 'Forfait 2 zones : -20€\nForfait 3 zones : -30€\nForfait 4 zones : -40€',
   },
+  'epilation-cire-femme-unite': {
+    icon: <Sparkles size={18} />,
+    color: 'sage',
+  },
   'epilation-cire-femme': {
     icon: <Sparkles size={18} />,
     color: 'nude',
