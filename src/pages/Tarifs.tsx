@@ -51,6 +51,11 @@ const CATEGORY_CONFIG: Record<string, CategoryConfig> = {
     icon: <Sparkles size={18} />,
     color: 'nude',
   },
+  'epilation-cire-homme-unite': {
+    icon: <Sparkles size={18} />,
+    color: 'sage',
+    promoNote: '-15% de réduction à partir de 3 zones',
+  },
   'soins-visage': {
     icon: <Leaf size={18} />,
     color: 'sage',
