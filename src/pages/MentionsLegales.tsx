@@ -7,6 +7,8 @@ import {
   Lock,
   FileText,
   ChevronRight,
+  Scale,
+  Boxes,
 } from 'lucide-react';
 import { PageMeta } from '../lib/useMeta';
 
@@ -63,9 +65,11 @@ function Placeholder({ text }: { text: string }) {
 const tocItems = [
   { href: '#editeur', label: 'Éditeur du site' },
   { href: '#hebergeur', label: 'Hébergeur' },
+  { href: '#prestataires', label: 'Prestataires techniques' },
   { href: '#propriete-intellectuelle', label: 'Propriété intellectuelle' },
   { href: '#responsabilite', label: 'Limitation de responsabilité' },
   { href: '#rgpd', label: 'Données personnelles & RGPD' },
+  { href: '#droit-applicable', label: 'Droit applicable' },
 ];
 
 // ─── Page ────────────────────────────────────────────────────────────────────
@@ -95,7 +99,7 @@ export default function MentionsLegales() {
               portées à la connaissance des utilisateurs et visiteurs du site Soléana Bien-Être.
             </p>
             <p className="text-xs text-stone-400 mt-2">
-              Dernière mise à jour : mars 2025
+              Dernière mise à jour : septembre 2026
             </p>
           </div>
         </div>
@@ -138,12 +142,26 @@ export default function MentionsLegales() {
                 <DataRow label="Dénomination" value="Soléana Bien-Être" />
                 <DataRow label="Responsable" value="Laetitia Sevrin" />
                 <DataRow
-                  label="Raison sociale"
-                  value={<Placeholder text="Raison sociale à définir" />}
+                  label="Forme juridique"
+                  value="EURL (Entreprise Unipersonnelle à Responsabilité Limitée)"
                 />
                 <DataRow
-                  label="SIRET"
-                  value={<Placeholder text="SIRET à définir" />}
+                  label="Capital social"
+                  value="5 000,00 € (fixe)"
+                />
+                <DataRow label="SIRET" value="990 902 033 00010" />
+                <DataRow label="SIREN" value="990 902 033" />
+                <DataRow
+                  label="RCS"
+                  value="RCS Toulouse"
+                />
+                <DataRow
+                  label="Code APE / NAF"
+                  value="96.02B – Soins de beauté"
+                />
+                <DataRow
+                  label="TVA intracommunautaire"
+                  value="FR73990902033"
                 />
                 <DataRow
                   label="Adresse"
@@ -162,11 +180,22 @@ export default function MentionsLegales() {
                 />
                 <DataRow
                   label="Email"
-                  value={<Placeholder text="Email à définir" />}
+                  value={
+                    <a
+                      href="mailto:soleana.bienetre@gmail.com"
+                      className="text-nude-600 hover:text-nude-700 transition-colors"
+                    >
+                      soleana.bienetre@gmail.com
+                    </a>
+                  }
                 />
                 <DataRow
                   label="Directrice de publication"
                   value="Laetitia Sevrin"
+                />
+                <DataRow
+                  label="Activité"
+                  value="Soins esthétiques et bien-être : épilation laser, soins du visage, Kobido, drainage, massages, socio-esthétique"
                 />
               </Section>
 
@@ -175,13 +204,119 @@ export default function MentionsLegales() {
                 <p className="text-sm text-stone-500 leading-relaxed">
                   Le présent site est hébergé par :
                 </p>
-                <div className="bg-sand-50 rounded-xl p-5 border border-sand-100">
-                  <Placeholder text="Informations hébergeur à définir" />
-                  <p className="text-xs text-stone-400 mt-3 leading-relaxed">
-                    Renseigner ici : nom de l'hébergeur, adresse postale, numéro de téléphone et
-                    site web de l'hébergeur.
-                  </p>
+                <div className="bg-sand-50 rounded-xl p-5 border border-sand-100 space-y-1">
+                  <DataRow label="Hébergeur" value="Netlify, Inc." />
+                  <DataRow
+                    label="Adresse"
+                    value="512 2nd Street, Suite 200, San Francisco, CA 94107, États-Unis"
+                  />
+                  <DataRow
+                    label="Site web"
+                    value={
+                      <a
+                        href="https://www.netlify.com"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-nude-600 hover:text-nude-700 underline underline-offset-2 transition-colors"
+                      >
+                        www.netlify.com
+                      </a>
+                    }
+                  />
+                  <DataRow
+                    label="Contact"
+                    value={
+                      <a
+                        href="https://www.netlify.com/support/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-nude-600 hover:text-nude-700 underline underline-offset-2 transition-colors"
+                      >
+                        netlify.com/support
+                      </a>
+                    }
+                  />
                 </div>
+                <p className="text-xs text-stone-400 leading-relaxed">
+                  Le nom de domaine est enregistré auprès de{' '}
+                  <Placeholder text="Bureau d'enregistrement du nom de domaine à préciser" />.
+                </p>
+              </Section>
+
+              {/* Prestataires techniques */}
+              <Section
+                id="prestataires"
+                icon={<Boxes size={18} />}
+                title="Prestataires techniques"
+              >
+                <p className="text-sm text-stone-600 leading-relaxed">
+                  Le fonctionnement du site repose sur les prestataires suivants, qui peuvent être
+                  amenés à traiter certaines données techniques ou personnelles pour le compte de
+                  Soléana Bien-Être :
+                </p>
+                <div className="space-y-3">
+                  {[
+                    {
+                      nom: 'Netlify, Inc.',
+                      role: 'Hébergement du site et diffusion des pages',
+                      url: 'https://www.netlify.com/privacy/',
+                    },
+                    {
+                      nom: 'Supabase, Inc.',
+                      role: 'Base de données, stockage des images et authentification de l\'espace administrateur',
+                      url: 'https://supabase.com/privacy',
+                    },
+                    {
+                      nom: 'EmailJS',
+                      role: 'Acheminement des messages envoyés via les formulaires de contact et de demande de carte cadeau',
+                      url: 'https://www.emailjs.com/legal/privacy-policy/',
+                    },
+                    {
+                      nom: 'Planity',
+                      role: 'Plateforme de prise de rendez-vous en ligne (service tiers, ouvert dans une nouvelle fenêtre)',
+                      url: 'https://www.planity.com/mentions-legales',
+                    },
+                    {
+                      nom: 'Google Fonts',
+                      role: 'Chargement des polices de caractères du site',
+                      url: 'https://policies.google.com/privacy',
+                    },
+                  ].map((presta) => (
+                    <div
+                      key={presta.nom}
+                      className="bg-sand-50 rounded-xl p-4 border border-sand-100"
+                    >
+                      <p className="text-sm font-semibold text-stone-700">{presta.nom}</p>
+                      <p className="text-sm text-stone-600 mt-1 leading-relaxed">{presta.role}</p>
+                      <a
+                        href={presta.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-xs text-nude-600 hover:text-nude-700 underline underline-offset-2 mt-2"
+                      >
+                        Politique de confidentialité <ChevronRight size={11} />
+                      </a>
+                    </div>
+                  ))}
+                </div>
+                <p className="text-sm text-stone-600 leading-relaxed">
+                  Certains de ces prestataires étant établis hors de l'Union européenne, les
+                  transferts de données éventuels sont encadrés par les clauses contractuelles
+                  types de la Commission européenne. Le détail des traitements figure dans notre{' '}
+                  <Link
+                    to="/politique-de-confidentialite"
+                    className="text-nude-600 hover:text-nude-700 underline underline-offset-2 transition-colors"
+                  >
+                    Politique de Confidentialité
+                  </Link>{' '}
+                  et notre{' '}
+                  <Link
+                    to="/politique-cookies"
+                    className="text-nude-600 hover:text-nude-700 underline underline-offset-2 transition-colors"
+                  >
+                    Politique de Cookies
+                  </Link>.
+                </p>
               </Section>
 
               {/* Propriété intellectuelle */}
@@ -262,12 +397,17 @@ export default function MentionsLegales() {
                   Vous disposez d'un droit d'accès, de rectification, d'effacement, de
                   portabilité et d'opposition à vos données personnelles. Pour exercer ces droits,
                   vous pouvez nous contacter à l'adresse suivante :{' '}
-                  <Placeholder text="Email à définir" />
+                  <a
+                    href="mailto:soleana.bienetre@gmail.com"
+                    className="text-nude-600 hover:text-nude-700 underline underline-offset-2 transition-colors"
+                  >
+                    soleana.bienetre@gmail.com
+                  </a>
                 </p>
                 <p className="text-sm text-stone-600 leading-relaxed">
                   Pour plus d'informations sur la gestion de vos données, consultez notre{' '}
                   <Link
-                    to="/politique-confidentialite"
+                    to="/politique-de-confidentialite"
                     className="text-nude-600 hover:text-nude-700 underline underline-offset-2 transition-colors"
                   >
                     Politique de Confidentialité
@@ -290,11 +430,42 @@ export default function MentionsLegales() {
                 </div>
               </Section>
 
+              {/* Droit applicable */}
+              <Section
+                id="droit-applicable"
+                icon={<Scale size={18} />}
+                title="Droit applicable et juridiction compétente"
+              >
+                <p className="text-sm text-stone-600 leading-relaxed">
+                  Les présentes mentions légales sont régies par le droit français. En cas de
+                  litige relatif à l'utilisation du site, et à défaut de résolution amiable, les
+                  tribunaux français seront seuls compétents. Pour les consommateurs, les règles
+                  de compétence prévues par le Code de la consommation et le Code de procédure
+                  civile s'appliquent.
+                </p>
+                <p className="text-sm text-stone-600 leading-relaxed">
+                  L'utilisateur reconnaît avoir pris connaissance des présentes mentions légales
+                  et s'engage à les respecter. Soléana Bien-Être se réserve le droit de les
+                  modifier à tout moment ; la version applicable est celle en ligne à la date de
+                  consultation du site.
+                </p>
+                <p className="text-sm text-stone-600 leading-relaxed">
+                  Conformément à la loi n° 2004-575 du 21 juin 2004 (LCEN), tout contenu
+                  manifestement illicite constaté sur ce site peut être signalé par email à{' '}
+                  <a
+                    href="mailto:soleana.bienetre@gmail.com"
+                    className="text-nude-600 hover:text-nude-700 underline underline-offset-2 transition-colors"
+                  >
+                    soleana.bienetre@gmail.com
+                  </a>.
+                </p>
+              </Section>
+
               {/* Last update */}
               <div className="pt-4 border-t border-sand-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                 <p className="text-xs text-stone-400">
                   Document mis à jour le{' '}
-                  <time dateTime="2025-03">mars 2025</time>
+                  <time dateTime="2026-09">septembre 2026</time>
                 </p>
                 <Link
                   to="/contact"

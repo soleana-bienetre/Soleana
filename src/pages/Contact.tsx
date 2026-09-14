@@ -485,7 +485,7 @@ export default function Contact() {
                         En soumettant ce formulaire, vous acceptez que vos données soient
                         utilisées pour traiter votre demande conformément à notre{' '}
                         <a
-                          href="/politique-confidentialite"
+                          href="/politique-de-confidentialite"
                           className="text-nude-500 hover:text-nude-600 underline underline-offset-2"
                         >
                           politique de confidentialité

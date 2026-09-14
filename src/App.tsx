@@ -4,7 +4,6 @@ import Header from './components/layout/Header';
 import Footer from './components/layout/Footer';
 import Home from './pages/Home'; // eager — page LCP critique, toujours la première chargée
 import CookieBanner from './components/ui/CookieBanner';
-import SeasonalPopups from './components/ui/SeasonalPopups';
 import ProtectedRoute from './components/admin/ProtectedRoute';
 import { SiteImagesProvider } from './contexts/SiteImagesContext';
 import { usePlanityTracker } from './hooks/usePlanityTracker';
@@ -84,7 +83,6 @@ function AppLayout() {
       <ScrollToTop />
       <Header />
       <CookieBanner />
-      <SeasonalPopups />
       <main className="flex-1">
         <Suspense fallback={<PageFallback />}>
           <Routes>
