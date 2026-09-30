@@ -436,7 +436,7 @@ export default function AdminCadeau() {
                 </div>
 
                 <dl className="space-y-2.5 text-sm bg-stone-50 rounded-xl p-4">
-                  <Detail label="Pour qui" value={selected.recipient} />
+                  <Detail label="Destinataire (prénom et nom)" value={selected.recipient} />
                   <Detail label="Cadeau" value={selected.gift_choice || 'Montant libre'} />
                   <Detail label="Montant / prestation" value={selected.amount} />
                   <Detail label="Mode de réception" value={selected.delivery_method} />

@@ -44,7 +44,8 @@ const steps = [
 
 interface FormState {
   giftChoice: string;
-  recipient: string;
+  recipientFirstName: string;
+  recipientLastName: string;
   amount: string;
   message: string;
   buyerName: string;
@@ -63,7 +64,8 @@ interface FormErrors {
 
 const emptyForm: FormState = {
   giftChoice: '',
-  recipient: '',
+  recipientFirstName: '',
+  recipientLastName: '',
   amount: '',
   message: '',
   buyerName: '',
@@ -136,6 +138,7 @@ export default function BonCadeau() {
     }
     setLoading(true);
 
+    const recipientFullName = `${form.recipientFirstName.trim()} ${form.recipientLastName.trim()}`.trim();
     const deliveryLabel = deliveryOptions.find((o) => o.value === form.delivery)?.label ?? form.delivery;
 
     try {
@@ -143,7 +146,7 @@ export default function BonCadeau() {
         buyer_name: form.buyerName,
         buyer_email: form.buyerEmail,
         buyer_phone: form.buyerPhone || null,
-        recipient: form.recipient || null,
+        recipient: recipientFullName || null,
         gift_choice: form.giftChoice || null,
         amount: form.amount || null,
         message: form.message || null,
@@ -164,7 +167,7 @@ export default function BonCadeau() {
             subject: 'Nouvelle demande de carte cadeau',
             message:
               `Nouvelle demande de CARTE CADEAU\n\n` +
-              `Pour : ${form.recipient || 'Non précisé'}\n` +
+              `Pour : ${recipientFullName || 'Non précisé'}\n` +
               `Cadeau : ${form.giftChoice || 'Montant libre'}\n` +
               `Montant / prestation : ${form.amount || 'Non précisé'}\n` +
               `Réception : ${deliveryLabel}\n` +
@@ -435,19 +438,35 @@ export default function BonCadeau() {
                   </div>
 
                   {/* Pour qui + message */}
-                  <div>
-                    <label htmlFor="recipient" className="block text-xs font-medium font-sans text-stone-600 mb-1.5">
-                      Pour qui est ce cadeau ?
-                    </label>
-                    <input
-                      id="recipient"
-                      name="recipient"
-                      type="text"
-                      value={form.recipient}
-                      onChange={handleChange}
-                      placeholder="Prénom de la personne à qui vous offrez le cadeau"
-                      className="input-field"
-                    />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <div>
+                      <label htmlFor="recipientFirstName" className="block text-xs font-medium font-sans text-stone-600 mb-1.5">
+                        Prénom de la personne à qui vous offrez le cadeau
+                      </label>
+                      <input
+                        id="recipientFirstName"
+                        name="recipientFirstName"
+                        type="text"
+                        value={form.recipientFirstName}
+                        onChange={handleChange}
+                        placeholder="Prénom"
+                        className="input-field"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="recipientLastName" className="block text-xs font-medium font-sans text-stone-600 mb-1.5">
+                        Nom de la personne à qui vous offrez le cadeau
+                      </label>
+                      <input
+                        id="recipientLastName"
+                        name="recipientLastName"
+                        type="text"
+                        value={form.recipientLastName}
+                        onChange={handleChange}
+                        placeholder="Nom"
+                        className="input-field"
+                      />
+                    </div>
                   </div>
 
                   <div>
