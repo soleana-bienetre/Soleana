@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AlertCircle, ArrowDown, ArrowUp, Check, PlusCircle, RefreshCw, Trash2, Upload } from 'lucide-react';
 import AdminLayout from '../../components/admin/AdminLayout';
-import { supabaseAdmin } from '../../lib/supabase';
+import { adminRequest } from '../../lib/adminApi';
 import { uploadPopupImage, type Popup, type PopupImage } from '../../lib/popups';
 
 const input = 'w-full rounded-xl border border-stone-200 px-3 py-2 text-sm text-stone-800 focus:outline-none focus:ring-2 focus:ring-nude-300';
@@ -81,33 +81,43 @@ function PopupEditor({ popup, onSaved, onDeleted }: {
       return;
     }
     setSaving(true); setError('');
-    const { data, error: dbError } = await supabaseAdmin
-      .from('popups')
-      .update({
-        title: draft.title,
-        message: draft.message,
-        link_url: draft.link_url || null,
-        link_label: draft.link_label || null,
-        images: draft.images,
-        active: draft.active,
-        start_at: draft.start_at,
-        end_at: draft.end_at,
-        updated_at: new Date().toISOString(),
-      })
-      .eq('id', draft.id)
-      .select()
-      .single();
-    setSaving(false);
-    if (dbError) { setError(`Enregistrement impossible : ${dbError.message}`); return; }
-    setDraft(data as Popup);
+    const saved: Popup = { ...draft, link_url: draft.link_url || null, link_label: draft.link_label || null, updated_at: new Date().toISOString() };
+    try {
+      await adminRequest({
+        op: 'update',
+        resource: 'popups',
+        data: {
+          title: saved.title,
+          message: saved.message,
+          link_url: saved.link_url,
+          link_label: saved.link_label,
+          images: saved.images,
+          active: saved.active,
+          start_at: saved.start_at,
+          end_at: saved.end_at,
+          updated_at: saved.updated_at,
+        },
+        filters: [{ column: 'id', value: saved.id }],
+      });
+    } catch (e) {
+      setError(`Enregistrement impossible : ${(e as Error).message}`);
+      return;
+    } finally {
+      setSaving(false);
+    }
+    setDraft(saved);
     setSaved(true);
-    onSaved(data as Popup);
+    onSaved(saved);
   }
 
   async function remove() {
     if (!window.confirm('Supprimer définitivement ce pop-up ?')) return;
-    const { error: dbError } = await supabaseAdmin.from('popups').delete().eq('id', popup.id);
-    if (dbError) { setError(`Suppression impossible : ${dbError.message}`); return; }
+    try {
+      await adminRequest({ op: 'delete', resource: 'popups', filters: [{ column: 'id', value: popup.id }] });
+    } catch (e) {
+      setError(`Suppression impossible : ${(e as Error).message}`);
+      return;
+    }
     onDeleted(popup.id);
   }
 
@@ -214,16 +224,18 @@ export default function AdminPopup() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    supabaseAdmin.from('popups').select('*').order('created_at', { ascending: false }).then(({ data, error: e }) => {
-      if (e) setError(e.message);
-      setPopups((data as Popup[] | null) ?? []);
-    });
+    adminRequest<Popup[]>({ op: 'select', resource: 'popups', order: [{ column: 'created_at', ascending: false }] })
+      .then(setPopups)
+      .catch((e: Error) => { setError(e.message); setPopups([]); });
   }, []);
 
   async function create() {
-    const { data, error: e } = await supabaseAdmin.from('popups').insert({ title: 'Nouveau pop-up' }).select().single();
-    if (e) { setError(`Création impossible : ${e.message}`); return; }
-    setPopups((list) => [data as Popup, ...(list ?? [])]);
+    try {
+      const data = await adminRequest<Popup>({ op: 'insert', resource: 'popups', data: { title: 'Nouveau pop-up' }, single: true });
+      setPopups((list) => [data, ...(list ?? [])]);
+    } catch (e) {
+      setError(`Création impossible : ${(e as Error).message}`);
+    }
   }
 
   return (

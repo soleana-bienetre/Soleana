@@ -1,4 +1,5 @@
-import { supabaseAdmin } from './supabase';
+import { supabase } from './supabase';
+import { adminLogout, getAdminToken } from './adminAuth';
 
 type FilterValue = string | number | boolean | null;
 
@@ -13,7 +14,11 @@ export type AdminOrder = {
   ascending?: boolean;
 };
 
-export type AdminResource = 'contacts' | 'reviews' | 'blog_articles' | 'tarifs' | 'gift_cards' | 'gift_card_requests';
+export type AdminResource =
+  | 'contacts' | 'reviews' | 'blog_articles' | 'tarifs' | 'gift_cards' | 'gift_card_requests'
+  | 'popups' | 'site_images' | 'cta_clicks';
+
+export type AdminBucket = 'Images du site' | 'blog-images';
 
 type AdminRequestPayload =
   | {
@@ -50,99 +55,51 @@ type AdminRequestPayload =
       filters: AdminFilter[];
     }
   | {
-      op: 'uploadBlogImage';
-      fileName: string;
-      contentType: string;
-      base64Data: string;
+      op: 'upsert';
+      resource: 'site_images';
+      data: Record<string, unknown>;
+    }
+  | {
+      op: 'signUpload';
+      bucket: AdminBucket;
+      path: string;
     };
 
-function applyFilters(query: ReturnType<typeof supabaseAdmin.from>, filters?: AdminFilter[]) {
-  let q = query;
-  for (const f of filters ?? []) {
-    q = q.eq(f.column, f.value) as typeof q;
+/** Toutes les opérations d'administration passent par la fonction serveur : aucune clé secrète dans le navigateur. */
+async function callAdmin<T>(payload: AdminRequestPayload): Promise<T> {
+  const response = await fetch('/.netlify/functions/admin', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${getAdminToken() ?? ''}` },
+    body: JSON.stringify(payload),
+  });
+
+  if (response.status === 401) {
+    adminLogout();
+    window.location.assign('/admin');
+    throw new Error('Session expirée, reconnectez-vous.');
   }
-  return q;
+
+  const body = await response.json().catch(() => null);
+  if (!response.ok || !body) throw new Error(body?.error ?? `Erreur serveur (${response.status}).`);
+  return body as T;
 }
 
-export async function adminRequest<T>(payload: AdminRequestPayload): Promise<T> {
-  // ── Upload image ──────────────────────────────────────────────────────────
-  if (payload.op === 'uploadBlogImage') {
-    const { fileName, base64Data } = payload;
-    // Convert base64 data URL to Uint8Array
-    const base64 = base64Data.split(',')[1];
-    const binary = atob(base64);
-    const bytes = new Uint8Array(binary.length);
-    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+export async function adminRequest<T>(payload: Exclude<AdminRequestPayload, { op: 'signUpload' }>): Promise<T> {
+  const { data } = await callAdmin<{ data: T }>(payload);
+  return data;
+}
 
-    const { error } = await supabaseAdmin.storage
-      .from('blog-images')
-      .upload(fileName, bytes, { contentType: 'image/webp', upsert: true });
-
-    if (error) throw new Error(error.message);
-
-    const { data: urlData } = supabaseAdmin.storage
-      .from('blog-images')
-      .getPublicUrl(fileName);
-
-    return (urlData.publicUrl ?? '') as T;
-  }
-
-  // ── Count ─────────────────────────────────────────────────────────────────
-  if (payload.op === 'count') {
-    let q = supabaseAdmin.from(payload.resource).select('*', { count: 'exact', head: true });
-    q = applyFilters(q, payload.filters) as typeof q;
-    const { count, error } = await q;
-    if (error) throw new Error(error.message);
-    return (count ?? 0) as T;
-  }
-
-  // ── Select ────────────────────────────────────────────────────────────────
-  if (payload.op === 'select') {
-    let q = supabaseAdmin.from(payload.resource).select(payload.columns ?? '*');
-    q = applyFilters(q, payload.filters) as typeof q;
-    for (const o of payload.order ?? []) {
-      q = q.order(o.column, { ascending: o.ascending ?? true }) as typeof q;
-    }
-    if (payload.single) {
-      const { data, error } = await q.single();
-      if (error) throw new Error(error.message);
-      return data as T;
-    }
-    const { data, error } = await q;
-    if (error) throw new Error(error.message);
-    return data as T;
-  }
-
-  // ── Insert ────────────────────────────────────────────────────────────────
-  if (payload.op === 'insert') {
-    let q = supabaseAdmin.from(payload.resource).insert(payload.data).select(payload.columns ?? '*');
-    if (payload.single) {
-      const { data, error } = await q.single();
-      if (error) throw new Error(error.message);
-      return data as T;
-    }
-    const { data, error } = await q;
-    if (error) throw new Error(error.message);
-    return data as T;
-  }
-
-  // ── Update ────────────────────────────────────────────────────────────────
-  if (payload.op === 'update') {
-    let q = supabaseAdmin.from(payload.resource).update(payload.data);
-    q = applyFilters(q, payload.filters) as typeof q;
-    const { error } = await q;
-    if (error) throw new Error(error.message);
-    return undefined as T;
-  }
-
-  // ── Delete ────────────────────────────────────────────────────────────────
-  if (payload.op === 'delete') {
-    let q = supabaseAdmin.from(payload.resource).delete();
-    q = applyFilters(q, payload.filters) as typeof q;
-    const { error } = await q;
-    if (error) throw new Error(error.message);
-    return undefined as T;
-  }
-
-  throw new Error('Opération inconnue');
+/** Envoie une image WebP (remplace le fichier de même nom) et renvoie son URL publique. */
+export async function adminUpload(
+  bucket: AdminBucket,
+  path: string,
+  file: Blob,
+  cacheControl = '3600'
+): Promise<string> {
+  const { token, publicUrl } = await callAdmin<{ token: string; publicUrl: string }>({ op: 'signUpload', bucket, path });
+  const { error } = await supabase.storage
+    .from(bucket)
+    .uploadToSignedUrl(path, token, file, { contentType: 'image/webp', cacheControl, upsert: true });
+  if (error) throw new Error(error.message);
+  return publicUrl;
 }

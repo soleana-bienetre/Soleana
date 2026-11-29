@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Upload, Check, AlertCircle, ImageIcon, RefreshCw } from 'lucide-react';
 import AdminLayout from '../../components/admin/AdminLayout';
-import { supabaseAdmin } from '../../lib/supabase';
+import { adminRequest, adminUpload } from '../../lib/adminApi';
 import { IMAGE_REGISTRY, getSlotsByPage, type ImageSlot } from '../../lib/siteImages';
 
-const BUCKET = 'Images du site';
+const BUCKET = 'Images du site' as const;
 
 function slugify(str: string): string {
   return str
@@ -64,28 +64,20 @@ function PhotoSlotCard({ slot, currentUrl, onSuccess }: {
       const webp = await convertToWebp(file);
       const filename = `${slot.key}-${slugify(slot.label)}.webp`;
 
-      const { error: uploadError } = await supabaseAdmin.storage
-        .from(BUCKET)
-        .upload(filename, webp, { contentType: 'image/webp', upsert: true });
-
-      if (uploadError) throw new Error(uploadError.message);
-
-      const { data: urlData } = supabaseAdmin.storage
-        .from(BUCKET)
-        .getPublicUrl(filename);
+      const uploadedUrl = await adminUpload(BUCKET, filename, webp);
 
       // Cache-busting : le nom de fichier étant déterministe (upsert), l'URL publique
       // est identique à chaque remplacement. Sans paramètre unique, le navigateur et le
       // CDN resservent l'ancienne image (ou un 404 mis en cache) → la nouvelle photo ne
       // s'affiche jamais. On force une URL unique pour garantir le rafraîchissement.
-      const publicUrl = `${urlData.publicUrl}?v=${Date.now()}`;
+      const publicUrl = `${uploadedUrl}?v=${Date.now()}`;
 
       // Upsert in site_images table
-      const { error: dbError } = await supabaseAdmin
-        .from('site_images')
-        .upsert({ key: slot.key, url: publicUrl, alt: slot.alt, page: slot.page, section: slot.section, label: slot.label, updated_at: new Date().toISOString() }, { onConflict: 'key' });
-
-      if (dbError) throw new Error(dbError.message);
+      await adminRequest({
+        op: 'upsert',
+        resource: 'site_images',
+        data: { key: slot.key, url: publicUrl, alt: slot.alt, page: slot.page, section: slot.section, label: slot.label, updated_at: new Date().toISOString() },
+      });
 
       setStatus('success');
       onSuccess(slot.key, publicUrl);
@@ -194,18 +186,17 @@ export default function AdminPhotos() {
   useEffect(() => {
     async function load() {
       // Check if table exists & load current URLs
-      const { data, error } = await supabaseAdmin
-        .from('site_images')
-        .select('key, url');
-
-      if (error) {
+      let data: { key: string; url: string }[];
+      try {
+        data = await adminRequest({ op: 'select', resource: 'site_images', columns: 'key, url' });
+      } catch {
         setTableReady(false);
         return;
       }
 
       setTableReady(true);
       const map: Record<string, string> = {};
-      for (const row of (data ?? []) as { key: string; url: string }[]) {
+      for (const row of data) {
         map[row.key] = row.url;
       }
       // Fill missing with defaults

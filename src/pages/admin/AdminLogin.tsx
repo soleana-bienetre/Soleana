@@ -13,10 +13,11 @@ export default function AdminLogin() {
     e.preventDefault();
     setLoading(true);
 
-    if (await adminLogin(password)) {
+    const failure = await adminLogin(password);
+    if (!failure) {
       navigate('/admin/dashboard');
     } else {
-      setError('Mot de passe incorrect.');
+      setError(failure);
       setPassword('');
     }
 

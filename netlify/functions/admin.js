@@ -2,159 +2,104 @@ import {
   badRequest,
   createSupabaseAdminClient,
   getBearerToken,
+  json,
   methodNotAllowed,
   ok,
   parseBody,
-  serverError,
   unauthorized,
   verifyAdminToken,
 } from './_admin.js';
 
-const ALLOWED_RESOURCES = new Set(['contacts', 'reviews', 'blog_articles', 'tarifs']);
-const ALLOWED_OPERATIONS = new Set(['select', 'count', 'insert', 'update', 'delete', 'uploadBlogImage']);
+// Ce que l'admin a le droit de faire, table par table. Tout le reste est refusé.
+const CRUD = ['select', 'count', 'insert', 'update', 'delete'];
+const PERMISSIONS = {
+  blog_articles: CRUD,
+  gift_cards: CRUD,
+  popups: CRUD,
+  reviews: CRUD,
+  tarifs: CRUD,
+  contacts: ['select', 'count', 'update', 'delete'],
+  gift_card_requests: ['select', 'count', 'update', 'delete'],
+  site_images: ['select', 'upsert'],
+  cta_clicks: ['select', 'count'],
+};
+const UPLOAD_BUCKETS = new Set(['Images du site', 'blog-images']);
+const UPLOAD_PATH = /^(popups\/)?[\w-][\w.-]*\.webp$/;
 
 function applyFilters(query, filters = []) {
-  return filters.reduce((current, filter) => {
-    if (!filter?.column) {
-      return current;
-    }
-
-    return current.eq(filter.column, filter.value);
-  }, query);
+  return filters.reduce((current, filter) => current.eq(filter.column, filter.value), query);
 }
 
-function applyOrder(query, order = []) {
-  return order.reduce(
-    (current, item) => current.order(item.column, { ascending: item.ascending ?? true }),
-    query
-  );
-}
-
-function sanitizeFileName(fileName) {
-  return fileName.replace(/[^a-zA-Z0-9._-]/g, '-');
-}
-
-function extractBase64(data) {
-  const marker = 'base64,';
-  const index = data.indexOf(marker);
-  return index >= 0 ? data.slice(index + marker.length) : data;
+async function run(query) {
+  const result = await query;
+  if (result.error) throw result.error;
+  return result;
 }
 
 export async function handler(event) {
-  if (event.httpMethod === 'OPTIONS') {
-    return ok({});
-  }
-
-  if (event.httpMethod !== 'POST') {
-    return methodNotAllowed();
-  }
+  if (event.httpMethod === 'OPTIONS') return ok({});
+  if (event.httpMethod !== 'POST') return methodNotAllowed();
 
   try {
     const token = getBearerToken(event.headers);
-
-    if (!token || !verifyAdminToken(token)) {
-      return unauthorized();
-    }
+    if (!token || !verifyAdminToken(token)) return unauthorized();
 
     const body = parseBody(event.body);
-
-    if (!ALLOWED_OPERATIONS.has(body.op)) {
-      return badRequest('Opération invalide.');
-    }
-
     const supabase = createSupabaseAdminClient();
 
-    if (body.op === 'uploadBlogImage') {
-      if (!body.fileName || !body.base64Data || !body.contentType) {
+    // Le navigateur envoie la photo directement au stockage avec ce jeton à usage unique.
+    if (body.op === 'signUpload') {
+      if (!UPLOAD_BUCKETS.has(body.bucket) || !UPLOAD_PATH.test(body.path ?? '')) {
         return badRequest('Image invalide.');
       }
+      const storage = supabase.storage.from(body.bucket);
+      const { data } = await run(storage.createSignedUploadUrl(body.path, { upsert: true }));
+      return ok({ token: data.token, publicUrl: storage.getPublicUrl(body.path).data.publicUrl });
+    }
 
-      const safeName = sanitizeFileName(body.fileName);
-      const bytes = Buffer.from(extractBase64(body.base64Data), 'base64');
+    if (!PERMISSIONS[body.resource]?.includes(body.op)) return badRequest('Opération invalide.');
 
-      const { error } = await supabase.storage
-        .from('blog-images')
-        .upload(safeName, bytes, { contentType: body.contentType, upsert: true });
+    // Jamais de modification ou suppression sur toute une table.
+    const filters = (body.filters ?? []).filter((f) => f?.column);
+    if ((body.op === 'update' || body.op === 'delete') && filters.length === 0) {
+      return badRequest('Filtre obligatoire.');
+    }
 
-      if (error) {
-        throw error;
+    const table = supabase.from(body.resource);
+    const columns = body.columns || '*';
+
+    switch (body.op) {
+      case 'select': {
+        let query = applyFilters(table.select(columns), filters);
+        for (const item of body.order ?? []) {
+          query = query.order(item.column, { ascending: item.ascending ?? true });
+        }
+        const { data } = await run(body.single ? query.single() : query);
+        return ok({ data });
       }
-
-      const { data } = supabase.storage.from('blog-images').getPublicUrl(safeName);
-      return ok({ publicUrl: data.publicUrl });
-    }
-
-    if (!ALLOWED_RESOURCES.has(body.resource)) {
-      return badRequest('Ressource invalide.');
-    }
-
-    if (body.op === 'select') {
-      let query = supabase.from(body.resource).select(body.columns || '*');
-      query = applyFilters(query, body.filters);
-      query = applyOrder(query, body.order);
-
-      const result = body.single ? await query.maybeSingle() : await query;
-
-      if (result.error) {
-        throw result.error;
+      case 'count': {
+        const query = applyFilters(table.select('*', { count: 'exact', head: true }), filters);
+        const { count } = await run(query);
+        return ok({ data: count ?? 0 });
       }
-
-      return ok({ data: result.data });
-    }
-
-    if (body.op === 'count') {
-      let query = supabase.from(body.resource).select('*', { count: 'exact', head: true });
-      query = applyFilters(query, body.filters);
-
-      const result = await query;
-
-      if (result.error) {
-        throw result.error;
+      case 'insert': {
+        const query = table.insert(body.data).select(columns);
+        const { data } = await run(body.single ? query.single() : query);
+        return ok({ data });
       }
-
-      return ok({ count: result.count || 0 });
+      case 'upsert':
+        await run(table.upsert(body.data, { onConflict: 'key' }));
+        return ok({});
+      case 'update':
+        await run(applyFilters(table.update(body.data), filters));
+        return ok({});
+      default:
+        await run(applyFilters(table.delete(), filters));
+        return ok({});
     }
-
-    if (body.op === 'insert') {
-      let query = supabase.from(body.resource).insert(body.data).select(body.columns || '*');
-      const result = body.single ? await query.single() : await query;
-
-      if (result.error) {
-        throw result.error;
-      }
-
-      return ok({ data: result.data });
-    }
-
-    if (body.op === 'update') {
-      let query = supabase.from(body.resource).update(body.data);
-      query = applyFilters(query, body.filters);
-      query = query.select(body.columns || '*');
-
-      const result = body.single ? await query.single() : await query;
-
-      if (result.error) {
-        throw result.error;
-      }
-
-      return ok({ data: result.data });
-    }
-
-    if (body.op === 'delete') {
-      let query = supabase.from(body.resource).delete();
-      query = applyFilters(query, body.filters);
-
-      const result = await query;
-
-      if (result.error) {
-        throw result.error;
-      }
-
-      return ok({ data: true });
-    }
-
-    return badRequest('Opération non gérée.');
   } catch (error) {
-    return serverError(error);
+    console.error(error);
+    // L'appelant est authentifié : le message réel aide à comprendre l'échec.
+    return json(500, { error: error?.message || 'Erreur serveur.' });
   }
 }

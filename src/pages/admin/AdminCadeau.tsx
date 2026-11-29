@@ -4,8 +4,7 @@ import {
   Gift, Mail, Phone, Inbox,
 } from 'lucide-react';
 import AdminLayout from '../../components/admin/AdminLayout';
-import { adminRequest } from '../../lib/adminApi';
-import { supabaseAdmin } from '../../lib/supabase';
+import { adminRequest, adminUpload } from '../../lib/adminApi';
 import { IMAGE_REGISTRY } from '../../lib/siteImages';
 import type { GiftCard, GiftCardRequest } from '../../lib/supabase';
 
@@ -55,12 +54,8 @@ function convertToWebp(file: File): Promise<Blob> {
 
 async function uploadWebp(file: File, filename: string): Promise<string> {
   const webp = await convertToWebp(file);
-  const { error } = await supabaseAdmin.storage
-    .from(BUCKET)
-    .upload(filename, webp, { contentType: 'image/webp', upsert: true });
-  if (error) throw new Error(error.message);
-  const { data } = supabaseAdmin.storage.from(BUCKET).getPublicUrl(filename);
-  return `${data.publicUrl}?v=${Date.now()}`;
+  const publicUrl = await adminUpload(BUCKET, filename, webp);
+  return `${publicUrl}?v=${Date.now()}`;
 }
 
 // ─── Section : Photo de couverture ────────────────────────────────────────────
@@ -75,8 +70,10 @@ function CoverUploader() {
 
   useEffect(() => {
     async function load() {
-      const { data } = await supabaseAdmin.from('site_images').select('url').eq('key', COVER_KEY).maybeSingle();
-      setUrl((data as { url: string } | null)?.url ?? slot.defaultUrl);
+      const rows = await adminRequest<{ url: string }[]>({
+        op: 'select', resource: 'site_images', columns: 'url', filters: [{ column: 'key', value: COVER_KEY }],
+      }).catch(() => []);
+      setUrl(rows[0]?.url ?? slot.defaultUrl);
     }
     load();
   }, [slot.defaultUrl]);
@@ -87,11 +84,11 @@ function CoverUploader() {
     try {
       const filename = `${slot.key}-${slugify(slot.label)}.webp`;
       const publicUrl = await uploadWebp(file, filename);
-      const { error: dbErr } = await supabaseAdmin.from('site_images').upsert(
-        { key: slot.key, url: publicUrl, alt: slot.alt, page: slot.page, section: slot.section, label: slot.label, updated_at: new Date().toISOString() },
-        { onConflict: 'key' }
-      );
-      if (dbErr) throw new Error(dbErr.message);
+      await adminRequest({
+        op: 'upsert',
+        resource: 'site_images',
+        data: { key: slot.key, url: publicUrl, alt: slot.alt, page: slot.page, section: slot.section, label: slot.label, updated_at: new Date().toISOString() },
+      });
       setUrl(publicUrl);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Erreur lors de l\'upload.');

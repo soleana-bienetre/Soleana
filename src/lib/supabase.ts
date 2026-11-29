@@ -1,8 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 
-function getRequiredEnv(name: keyof ImportMetaEnv): string {
-  const value = import.meta.env[name];
-
+function required(value: string | undefined, name: string): string {
   if (!value) {
     throw new Error(`Variable d'environnement manquante: ${name}`);
   }
@@ -10,17 +8,12 @@ function getRequiredEnv(name: keyof ImportMetaEnv): string {
   return value;
 }
 
-const supabaseUrl = getRequiredEnv('VITE_SUPABASE_URL');
-const supabaseAnonKey = getRequiredEnv('VITE_SUPABASE_ANON_KEY');
-const supabaseServiceKey = import.meta.env.VITE_SUPABASE_SERVICE_ROLE_KEY as string | undefined;
+// Accès écrits un par un : un accès dynamique à import.meta.env ferait embarquer
+// toutes les variables VITE_ dans le JavaScript public.
+const supabaseUrl = required(import.meta.env.VITE_SUPABASE_URL, 'VITE_SUPABASE_URL');
+const supabaseAnonKey = required(import.meta.env.VITE_SUPABASE_ANON_KEY, 'VITE_SUPABASE_ANON_KEY');
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey);
-
-// Client admin (bypasse RLS) — utilise la service role key si disponible, sinon anon key
-export const supabaseAdmin = createClient(
-  supabaseUrl,
-  supabaseServiceKey ?? supabaseAnonKey
-);
 
 export type Contact = {
   id: string;

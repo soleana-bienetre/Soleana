@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { MousePointerClick, TrendingUp, Calendar, Award, RefreshCw, Gift, FileText, Store } from 'lucide-react';
 import AdminLayout from '../../components/admin/AdminLayout';
-import { supabaseAdmin } from '../../lib/supabase';
+import { adminRequest } from '../../lib/adminApi';
 import { getPageLabel } from '../../lib/trackClick';
 
 type ClickRow = {
@@ -115,11 +115,12 @@ export default function AdminStats() {
 
   async function load() {
     setLoading(true);
-    const { data } = await supabaseAdmin
-      .from('cta_clicks')
-      .select('*')
-      .order('created_at', { ascending: false });
-    setClicks(data ?? []);
+    const data = await adminRequest<ClickRow[]>({
+      op: 'select',
+      resource: 'cta_clicks',
+      order: [{ column: 'created_at', ascending: false }],
+    }).catch(() => []);
+    setClicks(data);
     setLastRefresh(new Date());
     setLoading(false);
   }

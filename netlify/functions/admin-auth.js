@@ -26,6 +26,7 @@ export async function handler(event) {
     }
 
     if (!safeCompare(password, getEnv('ADMIN_PASSWORD'))) {
+      await new Promise((resolve) => setTimeout(resolve, 1000)); // freine les essais en rafale
       return badRequest('Mot de passe incorrect.');
     }
 

@@ -1,4 +1,4 @@
-import { supabaseAdmin } from './supabase';
+import { adminUpload } from './adminApi';
 
 export const POPUP_BUCKET = 'Images du site';
 
@@ -54,9 +54,5 @@ export async function uploadPopupImage(file: File, description: string): Promise
   const webp = await toWebp(file);
   const name = slugify(description) || 'offre';
   const path = `popups/${name}-soleana-venerque-${Date.now().toString(36)}.webp`;
-  const { error } = await supabaseAdmin.storage
-    .from(POPUP_BUCKET)
-    .upload(path, webp, { contentType: 'image/webp', cacheControl: '31536000' });
-  if (error) throw new Error(error.message);
-  return supabaseAdmin.storage.from(POPUP_BUCKET).getPublicUrl(path).data.publicUrl;
+  return adminUpload(POPUP_BUCKET, path, webp, '31536000');
 }

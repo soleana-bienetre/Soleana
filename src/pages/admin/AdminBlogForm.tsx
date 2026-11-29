@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Save, Upload, X, Eye, Loader2 } from 'lucide-react';
 import AdminLayout from '../../components/admin/AdminLayout';
-import { adminRequest } from '../../lib/adminApi';
+import { adminRequest, adminUpload } from '../../lib/adminApi';
 import type { BlogArticle } from '../../lib/supabase';
 
 const CATEGORIES = ['Bien-être', 'Épilation laser', 'Soins du visage', 'Kobido', 'Massages', 'Conseils beauté', 'Actualités'];
@@ -41,22 +41,6 @@ async function convertToWebp(file: File): Promise<Blob> {
     };
     img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Impossible de charger l\'image')); };
     img.src = url;
-  });
-}
-
-async function blobToDataUrl(blob: Blob): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      if (typeof reader.result === 'string') {
-        resolve(reader.result);
-        return;
-      }
-
-      reject(new Error('Unable to read image.'));
-    };
-    reader.onerror = () => reject(new Error('Unable to read image.'));
-    reader.readAsDataURL(blob);
   });
 }
 
@@ -152,13 +136,7 @@ export default function AdminBlogForm() {
     try {
       const webp = await convertToWebp(imageFile);
       const filename = `${seoSlug(form.title || 'article')}-${Date.now()}.webp`;
-      const base64Data = await blobToDataUrl(webp);
-      return await adminRequest<string>({
-        op: 'uploadBlogImage',
-        fileName: filename,
-        contentType: 'image/webp',
-        base64Data,
-      });
+      return await adminUpload('blog-images', filename, webp);
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Erreur inconnue';
       setError(`Erreur upload image : ${msg}`);
