@@ -133,7 +133,7 @@ export default function SitePopup() {
                     <button type="button" onClick={() => move(1)} aria-label="Photo suivante" className="absolute right-2 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-white/90 shadow flex items-center justify-center text-stone-700">
                       <ChevronRight size={20} />
                     </button>
-                    <span className="absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-stone-900/70 px-3 py-1 text-xs text-white">
+                    <span className="absolute bottom-2 right-2 rounded-full bg-stone-900/70 px-3 py-1 text-xs text-white">
                       {index + 1} / {count}
                     </span>
                   </>
