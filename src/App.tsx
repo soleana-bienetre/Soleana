@@ -4,6 +4,7 @@ import Header from './components/layout/Header';
 import Footer from './components/layout/Footer';
 import Home from './pages/Home'; // eager — page LCP critique, toujours la première chargée
 import CookieBanner from './components/ui/CookieBanner';
+import SitePopup from './components/ui/SitePopup';
 import ProtectedRoute from './components/admin/ProtectedRoute';
 import { SiteImagesProvider } from './contexts/SiteImagesContext';
 import { usePlanityTracker } from './hooks/usePlanityTracker';
@@ -39,6 +40,7 @@ const AdminTarifs = lazy(() => import('./pages/admin/AdminTarifs'));
 const AdminPhotos = lazy(() => import('./pages/admin/AdminPhotos'));
 const AdminCadeau = lazy(() => import('./pages/admin/AdminCadeau'));
 const AdminStats = lazy(() => import('./pages/admin/AdminStats'));
+const AdminPopup = lazy(() => import('./pages/admin/AdminPopup'));
 
 // Fallback minimaliste : réserve la hauteur écran pour éviter tout CLS
 const PageFallback = () => <div style={{ minHeight: '100vh' }} aria-hidden />;
@@ -65,6 +67,7 @@ function AdminRoutes() {
         <Route path="/admin/tarifs" element={<ProtectedRoute><AdminTarifs /></ProtectedRoute>} />
         <Route path="/admin/photos" element={<ProtectedRoute><AdminPhotos /></ProtectedRoute>} />
         <Route path="/admin/cadeau" element={<ProtectedRoute><AdminCadeau /></ProtectedRoute>} />
+        <Route path="/admin/popup" element={<ProtectedRoute><AdminPopup /></ProtectedRoute>} />
         <Route path="/admin/statistiques" element={<ProtectedRoute><AdminStats /></ProtectedRoute>} />
       </Routes>
     </Suspense>
@@ -83,6 +86,7 @@ function AppLayout() {
       <ScrollToTop />
       <Header />
       <CookieBanner />
+      <SitePopup />
       <main className="flex-1">
         <Suspense fallback={<PageFallback />}>
           <Routes>

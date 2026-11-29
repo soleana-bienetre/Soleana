@@ -9,6 +9,7 @@ import {
   Image,
   Gift,
   BarChart2,
+  Megaphone,
   LogOut,
   ExternalLink,
   Menu,
@@ -25,6 +26,7 @@ const navItems = [
   { href: '/admin/tarifs', label: 'Tarifs', icon: Tag },
   { href: '/admin/photos', label: 'Photos du site', icon: Image },
   { href: '/admin/cadeau', label: 'Cartes cadeaux', icon: Gift },
+  { href: '/admin/popup', label: 'Pop-up du site', icon: Megaphone },
   { href: '/admin/statistiques', label: 'Statistiques', icon: BarChart2 },
 ];
 
