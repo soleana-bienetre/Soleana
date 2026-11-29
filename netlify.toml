@@ -15,11 +15,51 @@
   NODE_VERSION = "20"
   NPM_FLAGS = "--legacy-peer-deps"
 
-# SPA fallback: toutes les routes renvoient vers index.html
+# Domaine officiel : sans www, en une seule redirection
+[[redirects]]
+  from = "http://www.soleana-bienetre.com/*"
+  to = "https://soleana-bienetre.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.soleana-bienetre.com/*"
+  to = "https://soleana-bienetre.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://soleana-bienetre.com/*"
+  to = "https://soleana-bienetre.com/:splat"
+  status = 301
+  force = true
+
+# Les pages publiques sont des fichiers pré-rendus ; seules ces routes passent
+# par la coquille JavaScript (admin, articles publiés depuis le dernier build).
+[[redirects]]
+  from = "/admin"
+  to = "/app.html"
+  status = 200
+
+[[redirects]]
+  from = "/admin/*"
+  to = "/app.html"
+  status = 200
+
+[[redirects]]
+  from = "/blog/*"
+  to = "/app.html"
+  status = 200
+
 [[redirects]]
   from = "/*"
-  to = "/index.html"
-  status = 200
+  to = "/404.html"
+  status = 404
+
+[[headers]]
+  for = "/admin/*"
+  [headers.values]
+    X-Robots-Tag = "noindex"
 
 # Headers de sécurité pour toutes les pages
 [[headers]]

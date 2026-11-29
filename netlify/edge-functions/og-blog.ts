@@ -1,3 +1,5 @@
+import { SITE_URL } from '../../src/lib/site.ts';
+
 // Deno est disponible dans le runtime Netlify Edge Functions
 declare const Deno: { env: { get(key: string): string | undefined } };
 
@@ -6,7 +8,7 @@ const BOT_UA = [
   'Twitterbot', 'LinkedInBot',
   'WhatsApp', 'Slackbot', 'Slack-ImgProxy',
   'TelegramBot', 'Discordbot',
-  'Pinterest', 'Googlebot', 'bingbot',
+  'Pinterest',
 ];
 
 function isBot(ua: string): boolean {
@@ -26,6 +28,11 @@ export default async function handler(request: Request, context: any) {
   try {
     const ua = request.headers.get('user-agent') ?? '';
     if (!isBot(ua)) return context.next();
+
+    // L'article pré-rendu au build est complet : on le sert tel quel. Ce qui suit
+    // ne sert qu'aux articles publiés depuis le dernier déploiement.
+    const page = await context.next();
+    if ((await page.clone().text()).includes('data-ssg-path=')) return page;
 
     const url = new URL(request.url);
     const slug = url.pathname.replace(/^\/blog\//, '').replace(/\/$/, '');
@@ -57,8 +64,8 @@ export default async function handler(request: Request, context: any) {
 
     const title = esc((article.meta_title || article.title || '') + ' – Soléana Bien-Être');
     const description = esc(article.meta_description || article.excerpt || '');
-    const image = esc(article.og_image_url || 'https://www.soleana-bienetre.com/og-share.jpg');
-    const pageUrl = esc(`https://www.soleana-bienetre.com/blog/${article.slug}`);
+    const image = esc(article.og_image_url || `${SITE_URL}/og-share.jpg`);
+    const pageUrl = esc(`${SITE_URL}/blog/${article.slug}`);
 
     const html = `<!DOCTYPE html>
 <html lang="fr">

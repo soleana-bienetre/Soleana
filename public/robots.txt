@@ -49,4 +49,4 @@ User-agent: WhatsApp
 Allow: /
 
 # Sitemap
-Sitemap: https://www.soleana-bienetre.com/sitemap.xml
+Sitemap: https://soleana-bienetre.com/sitemap.xml
