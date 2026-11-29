@@ -1,4 +1,5 @@
-import { StrictMode } from 'react';
+import { StrictMode, type ComponentType } from 'react';
+import type { LazyPage } from './lib/lazyPage';
 import { renderToString } from 'react-dom/server';
 import { StaticRouter } from 'react-router-dom/server';
 import { HelmetProvider, type HelmetServerState } from 'react-helmet-async';
@@ -11,7 +12,8 @@ export const staticPaths = Object.keys(publicPages);
 
 export async function preloadAll() {
   const { BlogArticlePage } = await import('./App');
-  await Promise.all([...Object.values(publicPages), BlogArticlePage].map((p) => ('preload' in p ? p.preload() : null)));
+  const pages: (ComponentType | LazyPage)[] = [...Object.values(publicPages), BlogArticlePage];
+  await Promise.all(pages.map((p) => ('preload' in p ? p.preload() : null)));
 }
 
 export function render(path: string, data: SsgData) {

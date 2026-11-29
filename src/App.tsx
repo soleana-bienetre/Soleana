@@ -1,5 +1,5 @@
-import { Suspense, useEffect } from 'react';
-import { lazyPage } from './lib/lazyPage';
+import { Suspense, useEffect, type ComponentType } from 'react';
+import { lazyPage, type LazyPage } from './lib/lazyPage';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import Header from './components/layout/Header';
 import Footer from './components/layout/Footer';
@@ -65,7 +65,7 @@ export const publicPages = {
 export { BlogArticle as BlogArticlePage };
 
 export function preloadPath(path: string): Promise<unknown> {
-  const page = path.startsWith('/blog/') ? BlogArticle : publicPages[path as keyof typeof publicPages];
+  const page = (path.startsWith('/blog/') ? BlogArticle : publicPages[path as keyof typeof publicPages]) as ComponentType | LazyPage | undefined;
   return page && 'preload' in page ? page.preload() : Promise.resolve();
 }
 
