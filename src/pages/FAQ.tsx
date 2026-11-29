@@ -1,5 +1,4 @@
-import { useEffect } from 'react';
-import { PageMeta } from '../lib/useMeta';
+import { PageMeta, FAQSchema, BreadcrumbSchema } from '../lib/useMeta';
 import {
   MapPin,
   Zap,
@@ -179,23 +178,6 @@ const faqSections: FAQSection[] = [
   },
 ];
 
-// ─── Schema.org Data ──────────────────────────────────────────────────────────
-
-const faqSchemaData = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: faqSections.flatMap((section) =>
-    section.items.map((item) => ({
-      '@type': 'Question',
-      name: item.question,
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: item.answer,
-      },
-    }))
-  ),
-};
-
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
 function SectionHeader({
@@ -231,28 +213,14 @@ function SectionHeader({
 // ─── Page ────────────────────────────────────────────────────────────────────
 
 export default function FAQ() {
-  // Inject JSON-LD schema
-  useEffect(() => {
-    const script = document.createElement('script');
-    script.type = 'application/ld+json';
-    script.textContent = JSON.stringify(faqSchemaData);
-    script.id = 'faq-schema';
-    if (!document.getElementById('faq-schema')) {
-      document.head.appendChild(script);
-    }
-    return () => {
-      const el = document.getElementById('faq-schema');
-      if (el) el.remove();
-    };
-  }, []);
-
   return (
     <>
       <PageMeta
-        title="FAQ – Questions fréquentes | Soléana Bien-Être Venerque"
-        description="Toutes les réponses à vos questions : durée des séances, nombre de séances laser, indications du Kobido, parking, réservation… Soléana Bien-Être répond avant votre visite."
-        url="https://www.soleana-bienetre.com/faq"
+        title="FAQ : vos questions sur nos soins à Venerque | Soléana"
+        description="Durée des séances, nombre de séances laser, indications du Kobido, parking, réservation : les réponses de Soléana à Venerque avant votre visite."
       />
+      <FAQSchema items={faqSections.flatMap((s) => s.items)} pageUrl="/faq" />
+      <BreadcrumbSchema items={[{ name: 'FAQ', url: '/faq' }]} />
       {/* ── Hero ── */}
       <section className="bg-gradient-to-b from-sand-50 to-cream section-padding">
         <div className="container-narrow">

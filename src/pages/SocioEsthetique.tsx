@@ -62,17 +62,16 @@ export default function SocioEsthetique() {
   return (
     <main className="min-h-screen bg-cream">
       <PageMeta
-        title="Socio-esthétique à Venerque – Soléana Bien-Être"
-        description="Accompagnements individuels et ateliers collectifs de socio-esthétique en structure : bien-être, image de soi, lien social et interventions sur mesure."
-        url="https://www.soleana-bienetre.com/socio-esthetique"
+        title="Socio-esthétique à Venerque : ateliers et suivi | Soléana"
+        description="Socio-esthétique à Venerque : accompagnements individuels et ateliers collectifs en structure pour le bien-être, l’image de soi et le lien social."
       />
       <ServiceSchema
         name="Socio-esthétique"
         description="Accompagnements individuels et ateliers collectifs de socio-esthétique en structure : bien-être, image de soi, lien social et interventions sur mesure."
-        url="https://www.soleana-bienetre.com/socio-esthetique"
+        url="https://soleana-bienetre.com/socio-esthetique"
         serviceType="Socio-esthétique"
       />
-      <BreadcrumbSchema items={[{ name: 'Socio-esthétique', url: 'https://www.soleana-bienetre.com/socio-esthetique' }]} />
+      <BreadcrumbSchema items={[{ name: 'Socio-esthétique', url: '/socio-esthetique' }]} />
 
       <section className="relative min-h-[55vh] md:min-h-[65vh] flex items-end overflow-hidden">
         <div

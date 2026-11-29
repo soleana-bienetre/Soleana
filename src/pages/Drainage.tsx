@@ -130,18 +130,17 @@ export default function Drainage() {
   return (
     <main className="min-h-screen bg-cream">
       <PageMeta
-        title="Drainage lymphatique & Maderothérapie Venerque | Soléana"
+        title="Drainage lymphatique et maderothérapie Venerque | Soléana"
         description="Drainage lymphatique Vodder et maderothérapie à Venerque (31). Jambes légères, silhouette affinée et récupération post-op avec protocoles certifiés Soléana."
-        url="https://www.soleana-bienetre.com/drainage-lymphatique"
       />
-      <FAQSchema items={faqItems} pageUrl="https://www.soleana-bienetre.com/drainage-lymphatique" />
+      <FAQSchema items={faqItems} pageUrl="/drainage-lymphatique" />
       <ServiceSchema
         name="Drainage lymphatique & Maderothérapie"
         description="Drainage lymphatique Vodder et maderothérapie à Venerque (31). Jambes légères, silhouette affinée et récupération post-op avec protocoles certifiés."
-        url="https://www.soleana-bienetre.com/drainage-lymphatique"
+        url="https://soleana-bienetre.com/drainage-lymphatique"
         serviceType="Drainage lymphatique"
       />
-      <BreadcrumbSchema items={[{ name: 'Drainage lymphatique', url: 'https://www.soleana-bienetre.com/drainage-lymphatique' }]} />
+      <BreadcrumbSchema items={[{ name: 'Drainage lymphatique', url: '/drainage-lymphatique' }]} />
 
       {/* ── Hero ──────────────────────────────────────────────────────── */}
       <section className="relative min-h-[60vh] md:min-h-[72vh] flex items-end overflow-hidden">

@@ -23,36 +23,7 @@ import FAQAccordion from '../components/ui/FAQAccordion';
 import { supabase } from '../lib/supabase';
 import type { Review } from '../lib/supabase';
 import { useSiteImages } from '../contexts/SiteImagesContext';
-import { Helmet } from 'react-helmet-async';
-import { PageMeta } from '../lib/useMeta';
-
-function ReviewsSchema({ reviews }: { reviews: Review[] }) {
-  if (!reviews.length) return null;
-  const avg = reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length;
-  const schema = {
-    '@context': 'https://schema.org',
-    '@type': 'LocalBusiness',
-    name: 'Soléana Bien-Être',
-    aggregateRating: {
-      '@type': 'AggregateRating',
-      ratingValue: avg.toFixed(1),
-      reviewCount: String(reviews.length),
-      bestRating: '5',
-    },
-    review: reviews.slice(0, 5).map((r) => ({
-      '@type': 'Review',
-      author: { '@type': 'Person', name: r.name },
-      reviewRating: { '@type': 'Rating', ratingValue: String(r.rating), bestRating: '5' },
-      reviewBody: r.text,
-      ...(r.date ? { datePublished: r.date } : {}),
-    })),
-  };
-  return (
-    <Helmet>
-      <script type="application/ld+json">{JSON.stringify(schema)}</script>
-    </Helmet>
-  );
-}
+import { PageMeta, SiteGraphSchema, FAQSchema } from '../lib/useMeta';
 
 const faqItems = [
   {
@@ -257,11 +228,11 @@ export default function Home() {
   return (
     <main>
       <PageMeta
-        title="Soléana Bien-Être – Institut de beauté à Venerque (31)"
-        description="Offrez-vous un moment de bien-être à Venerque (31) : épilation laser, Kobido, soins du visage et drainage. Praticienne certifiée. Réservez en ligne sur Planity."
-        url="https://www.soleana-bienetre.com/"
+        title="Institut de beauté à Venerque (31) | Soléana Bien-Être"
+        description="Offrez-vous un moment de bien-être à Venerque (31) : épilation laser, Kobido, soins du visage et drainage. Praticienne certifiée, réservation en ligne."
       />
-      <ReviewsSchema reviews={reviews} />
+      <SiteGraphSchema />
+      <FAQSchema items={faqItems} pageUrl="/" />
       {/* ── HERO ─────────────────────────────────────────────────────────── */}
       <section className="relative min-h-screen flex items-start sm:items-end overflow-hidden">
         {/* Background image */}

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { PageMeta } from '../lib/useMeta';
+import { PageMeta, BreadcrumbSchema } from '../lib/useMeta';
 import {
   Leaf,
   Star,
@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import CTABanner from '../components/ui/CTABanner';
 import { supabase } from '../lib/supabase';
+import { getSsgData } from '../lib/ssgData';
 import type { Tarif } from '../lib/supabase';
 
 // ─── Static config (icônes, couleurs, notes catégorie) ───────────────────────
@@ -339,12 +340,33 @@ function PriceCategoryCard({ category }: { category: PriceCategory }) {
   );
 }
 
+function toCategories(tarifs: Tarif[]): PriceCategory[] {
+  const map = new Map<string, PriceCategory>();
+  for (const tarif of tarifs) {
+    if (!map.has(tarif.category_id)) {
+      const config = CATEGORY_CONFIG[tarif.category_id] ?? { icon: <Tag size={18} />, color: 'nude' };
+      map.set(tarif.category_id, {
+        id: tarif.category_id,
+        label: tarif.category_label,
+        icon: config.icon,
+        color: config.color,
+        note: config.note,
+        promoNote: config.promoNote,
+        infoText: config.infoText,
+        items: [],
+      });
+    }
+    map.get(tarif.category_id)!.items.push(tarif);
+  }
+  return Array.from(map.values());
+}
+
 // ─── Page ────────────────────────────────────────────────────────────────────
 
 export default function Tarifs() {
-  const [categories, setCategories] = useState<PriceCategory[]>([]);
+  const [categories, setCategories] = useState<PriceCategory[]>(() => toCategories(getSsgData().tarifs ?? []));
   const [activeFilter, setActiveFilter] = useState<string>('tous');
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => !getSsgData().tarifs);
 
   useEffect(() => {
     async function load() {
@@ -356,24 +378,7 @@ export default function Tarifs() {
         .order('item_order', { ascending: true });
 
       if (!error && data) {
-        const map = new Map<string, PriceCategory>();
-        for (const tarif of data as Tarif[]) {
-          if (!map.has(tarif.category_id)) {
-            const config = CATEGORY_CONFIG[tarif.category_id] ?? { icon: <Tag size={18} />, color: 'nude' };
-            map.set(tarif.category_id, {
-              id: tarif.category_id,
-              label: tarif.category_label,
-              icon: config.icon,
-              color: config.color,
-              note: config.note,
-              promoNote: config.promoNote,
-              infoText: config.infoText,
-              items: [],
-            });
-          }
-          map.get(tarif.category_id)!.items.push(tarif);
-        }
-        setCategories(Array.from(map.values()));
+        setCategories(toCategories(data as Tarif[]));
       }
       setLoading(false);
     }
@@ -393,10 +398,10 @@ export default function Tarifs() {
   return (
     <>
       <PageMeta
-        title="Tarifs soins & épilation Venerque | Soléana"
-        description="Tarifs Soléana à Venerque (31) : épilation à la cire et au laser, Kobido, soins du visage, massages et drainage. Prix clairs, sans surprise. Réservez en ligne."
-        url="https://www.soleana-bienetre.com/tarifs"
+        title="Tarifs des soins et de l’épilation à Venerque | Soléana"
+        description="Tarifs Soléana à Venerque (31) : épilation à la cire et au laser, Kobido, soins du visage, massages et drainage. Prix clairs, sans surprise."
       />
+      <BreadcrumbSchema items={[{ name: 'Tarifs', url: '/tarifs' }]} />
       {/* ── Hero ── */}
       <section className="bg-gradient-to-b from-sand-50 to-cream section-padding">
         <div className="container-narrow">

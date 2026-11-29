@@ -1,5 +1,5 @@
 import { useSiteImages } from '../contexts/SiteImagesContext';
-import { PageMeta } from '../lib/useMeta';
+import { PageMeta, BreadcrumbSchema } from '../lib/useMeta';
 import { Link } from 'react-router-dom';
 import {
   Heart,
@@ -165,10 +165,10 @@ export default function About() {
   return (
     <main>
       <PageMeta
-        title="À propos Soléana | Institut bien-être & esthétique Venerque"
+        title="À propos de Soléana, institut de bien-être à Venerque"
         description="Découvrez l’univers Soléana à Venerque : un institut qui unit expertise esthétique, soins experts et accompagnement sur mesure pour votre bien-être."
-        url="https://www.soleana-bienetre.com/a-propos"
       />
+      <BreadcrumbSchema items={[{ name: 'À propos', url: '/a-propos' }]} />
       {/* ── PAGE HERO ──────────────────────────────────────────────────── */}
       <section className="relative py-24 md:py-36 overflow-hidden">
         <div className="absolute inset-0">

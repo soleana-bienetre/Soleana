@@ -1,32 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
 import { PageMeta, BreadcrumbSchema } from '../lib/useMeta';
 
-function BlogCollectionSchema({ articles }: { articles: Article[] }) {
-  if (!articles.length) return null;
-  const schema = {
-    '@context': 'https://schema.org',
-    '@type': 'CollectionPage',
-    name: 'Blog bien-être & beauté – Soléana Bien-Être',
-    description: 'Conseils bien-être et beauté par Soléana à Venerque : épilation laser, Kobido, soins visage, drainage.',
-    url: 'https://www.soleana-bienetre.com/blog',
-    mainEntity: {
-      '@type': 'ItemList',
-      itemListElement: articles.slice(0, 10).map((a, i) => ({
-        '@type': 'ListItem',
-        position: i + 1,
-        url: `https://www.soleana-bienetre.com/blog/${a.slug}`,
-        name: a.title,
-      })),
-    },
-  };
-  return (
-    <Helmet>
-      <script type="application/ld+json">{JSON.stringify(schema)}</script>
-    </Helmet>
-  );
-}
 import {
   Clock,
   ChevronRight,
@@ -37,6 +12,7 @@ import {
 } from 'lucide-react';
 import CTABanner from '../components/ui/CTABanner';
 import { supabase } from '../lib/supabase';
+import { getSsgData } from '../lib/ssgData';
 import type { BlogArticle } from '../lib/supabase';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -61,7 +37,7 @@ function toArticle(a: BlogArticle): Article {
     title: a.title,
     excerpt: a.excerpt ?? '',
     category: a.category ?? 'Bien-être',
-    date: a.published_at ? new Date(a.published_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : '',
+    date: a.published_at ? new Date(a.published_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' }) : '',
     readTime: `${a.read_time} min`,
     image: a.og_image_url ?? 'https://images.pexels.com/photos/3985329/pexels-photo-3985329.jpeg?auto=compress&cs=tinysrgb&w=800',
     featured: a.featured ?? false,
@@ -293,7 +269,7 @@ const ARTICLES_PER_PAGE = 6;
 
 export default function Blog() {
   const [activeCategory, setActiveCategory] = useState<string>('Tous');
-  const [articles, setArticles] = useState<Article[]>([]);
+  const [articles, setArticles] = useState<Article[]>(() => getSsgData().articles?.map(toArticle) ?? []);
   const [currentPage, setCurrentPage] = useState(1);
 
   useEffect(() => {
@@ -334,12 +310,10 @@ export default function Blog() {
   return (
     <>
       <PageMeta
-        title="Blog bien-être & beauté – Conseils Soléana Venerque"
-        description="Conseils bien-être et beauté de Soléana à Venerque : guides soins, Kobido, épilation laser et drainage pour préparer vos prochaines séances."
-        url="https://www.soleana-bienetre.com/blog"
+        title="Blog bien-être et beauté à Venerque | Conseils Soléana"
+        description="Conseils bien-être et beauté de Soléana à Venerque : guides sur les soins, le Kobido, l’épilation laser et le drainage pour préparer vos séances."
       />
-      <BlogCollectionSchema articles={articles} />
-      <BreadcrumbSchema items={[{ name: 'Blog', url: 'https://www.soleana-bienetre.com/blog' }]} />
+      <BreadcrumbSchema items={[{ name: 'Blog', url: '/blog' }]} />
       {/* ── Hero ── */}
       <section className="bg-gradient-to-b from-sand-50 to-cream section-padding">
         <div className="container-narrow">
@@ -414,8 +388,11 @@ export default function Blog() {
           {displayedArticles.length > 0 ? (
             <>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {displayedArticles.map((article) => (
-                  <ArticleCard key={article.id} article={article} />
+                {/* Toutes les cartes sont dans le HTML (liens suivis par les robots) ; la pagination les masque. */}
+                {filteredArticles.map((article) => (
+                  <div key={article.id} className={displayedArticles.includes(article) ? 'contents' : 'hidden'}>
+                    <ArticleCard article={article} />
+                  </div>
                 ))}
               </div>
 

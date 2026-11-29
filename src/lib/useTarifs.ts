@@ -1,9 +1,13 @@
 import { useEffect, useState } from 'react';
 import { supabase } from './supabase';
 import type { Tarif } from './supabase';
+import { getSsgData } from './ssgData';
 
 export function useCategoryTarifs(categoryId: string | string[]) {
-  const [tarifs, setTarifs] = useState<Tarif[]>([]);
+  const [tarifs, setTarifs] = useState<Tarif[]>(() => {
+    const ids = [categoryId].flat();
+    return getSsgData().tarifs?.filter((t) => ids.includes(t.category_id)) ?? [];
+  });
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {

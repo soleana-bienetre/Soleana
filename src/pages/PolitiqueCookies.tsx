@@ -9,7 +9,7 @@ import {
   FileText,
   Lock,
 } from 'lucide-react';
-import { PageMeta } from '../lib/useMeta';
+import { PageMeta, BreadcrumbSchema } from '../lib/useMeta';
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
@@ -120,10 +120,10 @@ export default function PolitiqueCookies() {
   return (
     <>
       <PageMeta
-        title="Politique de cookies – Soléana Bien-Être"
-        description="Découvrez comment Soléana Bien-Être utilise les cookies sur son site et comment gérer vos préférences."
-        url="https://www.soleana-bienetre.com/politique-cookies"
+        title="Politique de cookies du site | Soléana Bien-Être Venerque"
+        description="Découvrez comment Soléana Bien-Être, institut à Venerque, utilise les cookies sur son site et comment gérer ou modifier vos préférences à tout moment."
       />
+      <BreadcrumbSchema items={[{ name: 'Politique de cookies', url: '/politique-cookies' }]} />
 
       {/* ── Hero ── */}
       <section className="bg-gradient-to-b from-sand-50 to-cream py-12 md:py-16">

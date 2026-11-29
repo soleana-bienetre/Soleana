@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { supabase } from '../lib/supabase';
+import { getSsgData } from '../lib/ssgData';
 import { IMAGE_REGISTRY } from '../lib/siteImages';
 
 type ImageMap = Record<string, string>; // key → url
@@ -13,7 +14,7 @@ const SiteImagesContext = createContext<{
 });
 
 export function SiteImagesProvider({ children }: { children: ReactNode }) {
-  const [overrides, setOverrides] = useState<ImageMap>({});
+  const [overrides, setOverrides] = useState<ImageMap>(() => getSsgData().images ?? {});
 
   async function load() {
     const { data } = await supabase.from('site_images').select('key, url');

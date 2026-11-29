@@ -1,5 +1,6 @@
-import { lazy, Suspense, useEffect } from 'react';
-import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
+import { Suspense, useEffect } from 'react';
+import { lazyPage } from './lib/lazyPage';
+import { Routes, Route, useLocation } from 'react-router-dom';
 import Header from './components/layout/Header';
 import Footer from './components/layout/Footer';
 import Home from './pages/Home'; // eager — page LCP critique, toujours la première chargée
@@ -10,37 +11,63 @@ import { SiteImagesProvider } from './contexts/SiteImagesContext';
 import { usePlanityTracker } from './hooks/usePlanityTracker';
 
 // Pages publiques — lazy chargées à la demande
-const About = lazy(() => import('./pages/About'));
-const EpilationLaser = lazy(() => import('./pages/EpilationLaser'));
-const SoinsVisage = lazy(() => import('./pages/SoinsVisage'));
-const Kobido = lazy(() => import('./pages/Kobido'));
-const Massages = lazy(() => import('./pages/Massages'));
-const Drainage = lazy(() => import('./pages/Drainage'));
-const SocioEsthetique = lazy(() => import('./pages/SocioEsthetique'));
-const Tarifs = lazy(() => import('./pages/Tarifs'));
-const FAQ = lazy(() => import('./pages/FAQ'));
-const Contact = lazy(() => import('./pages/Contact'));
-const BonCadeau = lazy(() => import('./pages/BonCadeau'));
-const Blog = lazy(() => import('./pages/Blog'));
-const BlogArticle = lazy(() => import('./pages/BlogArticle'));
-const MentionsLegales = lazy(() => import('./pages/MentionsLegales'));
-const PolitiqueConfidentialite = lazy(() => import('./pages/PolitiqueConfidentialite'));
-const PolitiqueCookies = lazy(() => import('./pages/PolitiqueCookies'));
-const NotFound = lazy(() => import('./pages/NotFound'));
+const About = lazyPage(() => import('./pages/About'));
+const EpilationLaser = lazyPage(() => import('./pages/EpilationLaser'));
+const SoinsVisage = lazyPage(() => import('./pages/SoinsVisage'));
+const Kobido = lazyPage(() => import('./pages/Kobido'));
+const Massages = lazyPage(() => import('./pages/Massages'));
+const Drainage = lazyPage(() => import('./pages/Drainage'));
+const SocioEsthetique = lazyPage(() => import('./pages/SocioEsthetique'));
+const Tarifs = lazyPage(() => import('./pages/Tarifs'));
+const FAQ = lazyPage(() => import('./pages/FAQ'));
+const Contact = lazyPage(() => import('./pages/Contact'));
+const BonCadeau = lazyPage(() => import('./pages/BonCadeau'));
+const Blog = lazyPage(() => import('./pages/Blog'));
+const BlogArticle = lazyPage(() => import('./pages/BlogArticle'));
+const MentionsLegales = lazyPage(() => import('./pages/MentionsLegales'));
+const PolitiqueConfidentialite = lazyPage(() => import('./pages/PolitiqueConfidentialite'));
+const PolitiqueCookies = lazyPage(() => import('./pages/PolitiqueCookies'));
+const NotFound = lazyPage(() => import('./pages/NotFound'));
 
 // Pages admin — chunk complètement séparé du bundle public
-const AdminLogin = lazy(() => import('./pages/admin/AdminLogin'));
-const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
-const AdminContacts = lazy(() => import('./pages/admin/AdminContacts'));
-const AdminBlog = lazy(() => import('./pages/admin/AdminBlog'));
-const AdminBlogForm = lazy(() => import('./pages/admin/AdminBlogForm'));
-const AdminReviews = lazy(() => import('./pages/admin/AdminReviews'));
-const AdminReviewForm = lazy(() => import('./pages/admin/AdminReviewForm'));
-const AdminTarifs = lazy(() => import('./pages/admin/AdminTarifs'));
-const AdminPhotos = lazy(() => import('./pages/admin/AdminPhotos'));
-const AdminCadeau = lazy(() => import('./pages/admin/AdminCadeau'));
-const AdminStats = lazy(() => import('./pages/admin/AdminStats'));
-const AdminPopup = lazy(() => import('./pages/admin/AdminPopup'));
+const AdminLogin = lazyPage(() => import('./pages/admin/AdminLogin'));
+const AdminDashboard = lazyPage(() => import('./pages/admin/AdminDashboard'));
+const AdminContacts = lazyPage(() => import('./pages/admin/AdminContacts'));
+const AdminBlog = lazyPage(() => import('./pages/admin/AdminBlog'));
+const AdminBlogForm = lazyPage(() => import('./pages/admin/AdminBlogForm'));
+const AdminReviews = lazyPage(() => import('./pages/admin/AdminReviews'));
+const AdminReviewForm = lazyPage(() => import('./pages/admin/AdminReviewForm'));
+const AdminTarifs = lazyPage(() => import('./pages/admin/AdminTarifs'));
+const AdminPhotos = lazyPage(() => import('./pages/admin/AdminPhotos'));
+const AdminCadeau = lazyPage(() => import('./pages/admin/AdminCadeau'));
+const AdminStats = lazyPage(() => import('./pages/admin/AdminStats'));
+const AdminPopup = lazyPage(() => import('./pages/admin/AdminPopup'));
+
+/** Pages publiques, toutes pré-rendues au build (+ les articles du blog). */
+export const publicPages = {
+  '/': Home,
+  '/a-propos': About,
+  '/epilation-laser': EpilationLaser,
+  '/soins-visage': SoinsVisage,
+  '/kobido': Kobido,
+  '/massages': Massages,
+  '/drainage-lymphatique': Drainage,
+  '/socio-esthetique': SocioEsthetique,
+  '/tarifs': Tarifs,
+  '/faq': FAQ,
+  '/contact': Contact,
+  '/carte-cadeau': BonCadeau,
+  '/blog': Blog,
+  '/mentions-legales': MentionsLegales,
+  '/politique-de-confidentialite': PolitiqueConfidentialite,
+  '/politique-cookies': PolitiqueCookies,
+};
+export { BlogArticle as BlogArticlePage };
+
+export function preloadPath(path: string): Promise<unknown> {
+  const page = path.startsWith('/blog/') ? BlogArticle : publicPages[path as keyof typeof publicPages];
+  return page && 'preload' in page ? page.preload() : Promise.resolve();
+}
 
 // Fallback minimaliste : réserve la hauteur écran pour éviter tout CLS
 const PageFallback = () => <div style={{ minHeight: '100vh' }} aria-hidden />;
@@ -90,23 +117,10 @@ function AppLayout() {
       <main className="flex-1">
         <Suspense fallback={<PageFallback />}>
           <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/a-propos" element={<About />} />
-            <Route path="/epilation-laser" element={<EpilationLaser />} />
-            <Route path="/soins-visage" element={<SoinsVisage />} />
-            <Route path="/kobido" element={<Kobido />} />
-            <Route path="/massages" element={<Massages />} />
-            <Route path="/drainage-lymphatique" element={<Drainage />} />
-            <Route path="/socio-esthetique" element={<SocioEsthetique />} />
-            <Route path="/tarifs" element={<Tarifs />} />
-            <Route path="/faq" element={<FAQ />} />
-            <Route path="/contact" element={<Contact />} />
-            <Route path="/carte-cadeau" element={<BonCadeau />} />
-            <Route path="/blog" element={<Blog />} />
+            {Object.entries(publicPages).map(([path, Page]) => (
+              <Route key={path} path={path} element={<Page />} />
+            ))}
             <Route path="/blog/:slug" element={<BlogArticle />} />
-            <Route path="/mentions-legales" element={<MentionsLegales />} />
-            <Route path="/politique-de-confidentialite" element={<PolitiqueConfidentialite />} />
-            <Route path="/politique-cookies" element={<PolitiqueCookies />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>
@@ -116,12 +130,10 @@ function AppLayout() {
   );
 }
 
-export default function App() {
+export function AppShell() {
   return (
-    <BrowserRouter>
-      <SiteImagesProvider>
-        <AppLayout />
-      </SiteImagesProvider>
-    </BrowserRouter>
+    <SiteImagesProvider>
+      <AppLayout />
+    </SiteImagesProvider>
   );
 }

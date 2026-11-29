@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams, useNavigate } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { Clock, ChevronLeft, Calendar, Tag, Phone, ArrowRight } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import type { BlogArticle } from '../lib/supabase';
-import { PageMeta } from '../lib/useMeta';
+import { PageMeta, ArticleSchema, BreadcrumbSchema, articleTitle, articleDescription } from '../lib/useMeta';
+import { getSsgData } from '../lib/ssgData';
+import { normalizeSiteLinks } from '../lib/site';
 
 const PLANITY_URL = 'https://www.planity.com/soleana-bien-etre-31810-venerque';
 const PHONE = '07 62 16 98 14';
@@ -51,8 +53,14 @@ function InlineCTA() {
   );
 }
 
+// Priorité aux articles de la même catégorie.
+function pickRelated(list: BlogArticle[], current: string, category?: string): BlogArticle[] {
+  const others = list.filter((a) => a.slug !== current);
+  return [...others.filter((a) => a.category === category), ...others.filter((a) => a.category !== category)].slice(0, 3);
+}
+
 function RelatedArticles({ current, category }: { current: string; category?: string }) {
-  const [related, setRelated] = useState<BlogArticle[]>([]);
+  const [related, setRelated] = useState<BlogArticle[]>(() => pickRelated(getSsgData().articles ?? [], current, category));
 
   useEffect(() => {
     supabase
@@ -63,11 +71,7 @@ function RelatedArticles({ current, category }: { current: string; category?: st
       .order('published_at', { ascending: false })
       .limit(6)
       .then(({ data }) => {
-        if (!data) return;
-        // Prioritize same category
-        const samecat = data.filter((a) => a.category === category);
-        const rest = data.filter((a) => a.category !== category);
-        setRelated([...samecat, ...rest].slice(0, 3) as BlogArticle[]);
+        if (data) setRelated(pickRelated(data as BlogArticle[], current, category));
       });
   }, [current, category]);
 
@@ -124,13 +128,15 @@ function RelatedArticles({ current, category }: { current: string; category?: st
 
 export default function BlogArticlePage() {
   const { slug } = useParams<{ slug: string }>();
-  const navigate = useNavigate();
-  const [article, setArticle] = useState<BlogArticle | null>(null);
-  const [loading, setLoading] = useState(true);
+  const initial = getSsgData().article?.slug === slug ? getSsgData().article! : null;
+  const [article, setArticle] = useState<BlogArticle | null>(initial);
+  const [loading, setLoading] = useState(!initial);
   const [notFound, setNotFound] = useState(false);
 
   useEffect(() => {
     if (!slug) { setNotFound(true); setLoading(false); return; }
+    const known = getSsgData().article?.slug === slug;
+    if (!known) { setLoading(true); setNotFound(false); }
     supabase
       .from('blog_articles')
       .select('*')
@@ -138,62 +144,15 @@ export default function BlogArticlePage() {
       .eq('published', true)
       .single()
       .then(({ data, error }) => {
-        if (error || !data) {
-          setNotFound(true);
-        } else {
-          setArticle(data as BlogArticle);
-          const a = data as BlogArticle;
-
-          // ── JSON-LD Article ───────────────────────────────────────────
-          const existing = document.getElementById('schema-article');
-          if (existing) existing.remove();
-          const schema = {
-            '@context': 'https://schema.org',
-            '@type': 'BlogPosting',
-            headline: a.title,
-            description: a.excerpt || a.meta_description,
-            image: a.og_image_url,
-            datePublished: a.published_at,
-            dateModified: a.updated_at,
-            author: {
-              '@type': 'Person',
-              name: 'Laetitia Sevrin',
-              jobTitle: 'Praticienne bien-être et esthéticienne',
-              worksFor: { '@type': 'LocalBusiness', name: 'Soléana Bien-Être' },
-            },
-            publisher: {
-              '@type': 'LocalBusiness',
-              name: 'Soléana Bien-Être',
-              url: 'https://www.soleana-bienetre.com',
-              address: { '@type': 'PostalAddress', streetAddress: '1 Rue de la Fraternité', addressLocality: 'Venerque', postalCode: '31810', addressCountry: 'FR' },
-            },
-            mainEntityOfPage: { '@type': 'WebPage', '@id': `https://www.soleana-bienetre.com/blog/${a.slug}` },
-            keywords: a.tags?.join(', '),
-            articleSection: a.category,
-            inLanguage: 'fr-FR',
-          };
-          const script = document.createElement('script');
-          script.id = 'schema-article';
-          script.type = 'application/ld+json';
-          script.textContent = JSON.stringify(schema);
-          document.head.appendChild(script);
-        }
+        if (data) setArticle(data as BlogArticle);
+        else if (!known || error?.code === 'PGRST116') setNotFound(true);
         setLoading(false);
       });
-
-    return () => {
-      document.getElementById('schema-article')?.remove();
-    };
   }, [slug]);
 
   if (loading) {
     return (
       <>
-        <PageMeta
-          title="Blog – Soléana Bien-Être"
-          description="Conseils beauté et bien-être par Soléana Bien-Être à Venerque."
-          url="https://www.soleana-bienetre.com/blog"
-        />
         <div className="min-h-screen flex items-center justify-center bg-cream">
           <div className="flex flex-col items-center gap-3">
             <div className="w-8 h-8 rounded-full border-2 border-nude-300 border-t-nude-600 animate-spin" />
@@ -207,6 +166,7 @@ export default function BlogArticlePage() {
   if (notFound || !article) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-cream px-4 text-center">
+        <PageMeta title="Article introuvable | Soléana Bien-Être" description="Cet article n'existe pas ou n'est plus disponible." noindex />
         <h1 className="font-serif text-3xl font-light text-stone-700 mb-4">Article introuvable</h1>
         <p className="text-stone-400 text-sm mb-8">Cet article n'existe pas ou n'est plus disponible.</p>
         <Link to="/blog" className="btn-primary">Retour au blog</Link>
@@ -215,7 +175,7 @@ export default function BlogArticlePage() {
   }
 
   const formattedDate = article.published_at
-    ? new Date(article.published_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
+    ? new Date(article.published_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' })
     : '';
 
   const catColor = categoryColorMap[article.category ?? ''] ?? 'bg-sand-50 text-sand-700 border-sand-200';
@@ -223,11 +183,13 @@ export default function BlogArticlePage() {
   return (
     <>
       <PageMeta
-        title={(article.meta_title || article.title) + ' – Soléana Bien-Être'}
-        description={article.meta_description || article.excerpt || ''}
-        url={`https://www.soleana-bienetre.com/blog/${article.slug}`}
+        title={articleTitle(article.meta_title || article.title)}
+        description={articleDescription(article.meta_description || article.excerpt || article.title)}
         image={article.og_image_url || undefined}
+        type="article"
       />
+      <ArticleSchema article={article} />
+      <BreadcrumbSchema items={[{ name: 'Blog', url: '/blog' }, { name: article.title, url: `/blog/${article.slug}` }]} />
       {/* ── Hero image ── */}
       {article.og_image_url && (
         <div className="relative w-full h-64 md:h-[420px] overflow-hidden">
@@ -301,7 +263,7 @@ export default function BlogArticlePage() {
           {/* Contenu HTML */}
           <article
             className="article-content"
-            dangerouslySetInnerHTML={{ __html: article.content ?? '<p class="text-stone-400 italic">Contenu à venir…</p>' }}
+            dangerouslySetInnerHTML={{ __html: normalizeSiteLinks(article.content ?? '<p class="text-stone-400 italic">Contenu à venir…</p>').replace(/<(\/?)h1\b/gi, '<$1h2') }}
           />
 
           {/* CTA inline après le contenu */}
@@ -312,13 +274,13 @@ export default function BlogArticlePage() {
 
           {/* Retour */}
           <div className="mt-12 pt-8 border-t border-sand-100">
-            <button
-              onClick={() => navigate('/blog')}
+            <Link
+              to="/blog"
               className="inline-flex items-center gap-2 text-sm text-stone-500 hover:text-nude-600 transition-colors"
             >
               <ChevronLeft size={16} />
               Retour aux articles
-            </button>
+            </Link>
           </div>
         </div>
       </div>

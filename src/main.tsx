@@ -1,13 +1,26 @@
 import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
+import { createRoot, hydrateRoot } from 'react-dom/client';
+import { BrowserRouter } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
-import App from './App.tsx';
+import { AppShell, preloadPath } from './App';
 import './index.css';
 
-createRoot(document.getElementById('root')!).render(
+const root = document.getElementById('root')!;
+const app = (
   <StrictMode>
     <HelmetProvider>
-      <App />
+      <BrowserRouter>
+        <AppShell />
+      </BrowserRouter>
     </HelmetProvider>
   </StrictMode>
 );
+
+// On n'hydrate que le HTML pré-rendu pour CETTE adresse ; sinon rendu classique.
+const path = window.location.pathname.replace(/\/+$/, '') || '/';
+if (root.dataset.ssgPath === path) {
+  preloadPath(path).finally(() => hydrateRoot(root, app));
+} else {
+  root.innerHTML = '';
+  createRoot(root).render(app);
+}

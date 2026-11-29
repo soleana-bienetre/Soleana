@@ -13,7 +13,7 @@ import {
   AlertTriangle,
   ClipboardList,
 } from 'lucide-react';
-import { PageMeta } from '../lib/useMeta';
+import { PageMeta, BreadcrumbSchema } from '../lib/useMeta';
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
@@ -125,10 +125,10 @@ export default function PolitiqueConfidentialite() {
   return (
     <>
       <PageMeta
-        title="Politique de confidentialité – Soléana Bien-Être"
-        description="Découvrez comment Soléana Bien-Être collecte, utilise et protège vos données personnelles conformément au RGPD."
-        url="https://www.soleana-bienetre.com/politique-de-confidentialite"
+        title="Politique de confidentialité | Soléana Bien-Être Venerque"
+        description="Découvrez comment Soléana Bien-Être, institut à Venerque, collecte, utilise et protège vos données personnelles conformément au RGPD en vigueur."
       />
+      <BreadcrumbSchema items={[{ name: 'Politique de confidentialité', url: '/politique-de-confidentialite' }]} />
       {/* ── Hero ── */}
       <section className="bg-gradient-to-b from-sand-50 to-cream py-12 md:py-16">
         <div className="container-narrow">

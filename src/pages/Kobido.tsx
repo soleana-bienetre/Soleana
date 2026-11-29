@@ -178,18 +178,17 @@ export default function Kobido() {
   return (
     <main className="min-h-screen bg-cream">
       <PageMeta
-        title="Kobido à Venerque – Lifting naturel japonais | Soléana"
-        description="Kobido à Venerque : massage facial japonais liftant. Tonifie, sculpte et illumine le visage dès la 1ère séance. Réservez votre soin chez Soléana."
-        url="https://www.soleana-bienetre.com/kobido"
+        title="Kobido à Venerque : lifting naturel japonais | Soléana"
+        description="Kobido à Venerque : massage facial japonais liftant qui tonifie, sculpte et illumine le visage dès la première séance. Réservez votre soin chez Soléana."
       />
-      <FAQSchema items={faqItems} pageUrl="https://www.soleana-bienetre.com/kobido" />
+      <FAQSchema items={faqItems} pageUrl="/kobido" />
       <ServiceSchema
         name="Kobido"
         description="Kobido à Venerque : massage facial japonais liftant. Tonifie, sculpte et illumine le visage dès la 1ère séance. Soin anti-âge naturel chez Soléana."
-        url="https://www.soleana-bienetre.com/kobido"
+        url="https://soleana-bienetre.com/kobido"
         serviceType="Massage facial"
       />
-      <BreadcrumbSchema items={[{ name: 'Kobido', url: 'https://www.soleana-bienetre.com/kobido' }]} />
+      <BreadcrumbSchema items={[{ name: 'Kobido', url: '/kobido' }]} />
 
       {/* ── Hero ──────────────────────────────────────────────────────── */}
       <section className="relative min-h-[60vh] md:min-h-[72vh] flex items-end overflow-hidden">

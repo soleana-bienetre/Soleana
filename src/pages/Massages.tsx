@@ -134,18 +134,17 @@ export default function Massages() {
   return (
     <main className="min-h-screen bg-cream">
       <PageMeta
-        title="Massages bien-être à Venerque – Détente profonde | Soléana"
+        title="Massages bien-être et détente à Venerque | Soléana"
         description="Massages bien-être à Venerque (31) : relaxants et thérapeutiques, dont TEMANA et ventre drainant. Détente profonde dans le cadre apaisant de Soléana."
-        url="https://www.soleana-bienetre.com/massages"
       />
-      <FAQSchema items={faqItems} pageUrl="https://www.soleana-bienetre.com/massages" />
+      <FAQSchema items={faqItems} pageUrl="/massages" />
       <ServiceSchema
         name="Massages bien-être"
         description="Massages bien-être à Venerque (31) : relaxants et thérapeutiques, dont TEMANA et ventre drainant. Détente profonde dans le cadre apaisant de Soléana."
-        url="https://www.soleana-bienetre.com/massages"
+        url="https://soleana-bienetre.com/massages"
         serviceType="Massage bien-être"
       />
-      <BreadcrumbSchema items={[{ name: 'Massages bien-être', url: 'https://www.soleana-bienetre.com/massages' }]} />
+      <BreadcrumbSchema items={[{ name: 'Massages bien-être', url: '/massages' }]} />
 
       {/* ── Hero ──────────────────────────────────────────────────────── */}
       <section className="relative min-h-[60vh] md:min-h-[72vh] flex items-end overflow-hidden">

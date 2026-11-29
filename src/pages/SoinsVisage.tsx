@@ -308,18 +308,17 @@ export default function SoinsVisage() {
   return (
     <main className="bg-cream">
       <PageMeta
-        title="Soins du visage à Venerque – Sur-mesure | Soléana"
+        title="Soins du visage sur mesure à Venerque (31) | Soléana"
         description="Soins du visage personnalisés à Venerque (31) : hydratation, éclat, anti-âge et peau sensible. Diagnostic cutané offert avec produits bio Estime & Sens."
-        url="https://www.soleana-bienetre.com/soins-visage"
       />
-      <FAQSchema items={faqItems} pageUrl="https://www.soleana-bienetre.com/soins-visage" />
+      <FAQSchema items={faqItems} pageUrl="/soins-visage" />
       <ServiceSchema
         name="Soins du visage"
         description="Soins du visage personnalisés à Venerque (31) : hydratation, éclat, anti-âge et peau sensible. Diagnostic cutané offert avec produits bio Estime & Sens."
-        url="https://www.soleana-bienetre.com/soins-visage"
+        url="https://soleana-bienetre.com/soins-visage"
         serviceType="Soin du visage"
       />
-      <BreadcrumbSchema items={[{ name: 'Soins du visage', url: 'https://www.soleana-bienetre.com/soins-visage' }]} />
+      <BreadcrumbSchema items={[{ name: 'Soins du visage', url: '/soins-visage' }]} />
       {/* ------------------------------------------------------------------ */}
       {/* HERO                                                                */}
       {/* ------------------------------------------------------------------ */}

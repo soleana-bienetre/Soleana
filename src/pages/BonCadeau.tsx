@@ -15,6 +15,7 @@ import {
 import { PageMeta, BreadcrumbSchema } from '../lib/useMeta';
 import CTABanner from '../components/ui/CTABanner';
 import { supabase, type GiftCard } from '../lib/supabase';
+import { getSsgData } from '../lib/ssgData';
 import { useSiteImages } from '../contexts/SiteImagesContext';
 import { EMAILJS_CONFIG, ADMIN_EMAIL } from '../lib/emailjs';
 import { trackPlanityClick } from '../lib/trackClick';
@@ -79,7 +80,7 @@ const emptyForm: FormState = {
 
 export default function BonCadeau() {
   const { getUrl } = useSiteImages();
-  const [cards, setCards] = useState<GiftCard[]>([]);
+  const [cards, setCards] = useState<GiftCard[]>(() => getSsgData().giftCards ?? []);
   const [form, setForm] = useState<FormState>(emptyForm);
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitted, setSubmitted] = useState(false);
@@ -195,11 +196,10 @@ export default function BonCadeau() {
   return (
     <>
       <PageMeta
-        title="Carte cadeau – Soléana Bien-Être Venerque"
-        description="Offrez un moment de bien-être avec une carte cadeau Soléana Bien-Être à Venerque (31) : soin du visage, massage, drainage ou montant libre. Demande en ligne, règlement par virement."
-        url="https://www.soleana-bienetre.com/carte-cadeau"
+        title="Carte cadeau bien-être à Venerque | Soléana Bien-Être"
+        description="Offrez un moment de bien-être avec la carte cadeau Soléana à Venerque (31) : soin du visage, massage, drainage ou montant libre. Demande en ligne."
       />
-      <BreadcrumbSchema items={[{ name: 'Carte cadeau', url: 'https://www.soleana-bienetre.com/carte-cadeau' }]} />
+      <BreadcrumbSchema items={[{ name: 'Carte cadeau', url: '/carte-cadeau' }]} />
 
       {/* ── Hero ── */}
       <section className="relative">

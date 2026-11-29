@@ -10,7 +10,7 @@ import {
   Scale,
   Boxes,
 } from 'lucide-react';
-import { PageMeta } from '../lib/useMeta';
+import { PageMeta, BreadcrumbSchema } from '../lib/useMeta';
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
@@ -78,10 +78,10 @@ export default function MentionsLegales() {
   return (
     <>
       <PageMeta
-        title="Mentions légales – Soléana Bien-Être"
-        description="Consultez les mentions légales du site Soléana Bien-Être : éditeur, hébergeur, propriété intellectuelle, responsabilité et données personnelles."
-        url="https://www.soleana-bienetre.com/mentions-legales"
+        title="Mentions légales du site | Soléana Bien-Être à Venerque"
+        description="Mentions légales du site Soléana Bien-Être à Venerque : éditeur, hébergeur, propriété intellectuelle, responsabilité et protection des données."
       />
+      <BreadcrumbSchema items={[{ name: 'Mentions légales', url: '/mentions-legales' }]} />
       {/* ── Hero ── */}
       <section className="bg-gradient-to-b from-sand-50 to-cream py-12 md:py-16">
         <div className="container-narrow">

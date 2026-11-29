@@ -184,18 +184,17 @@ export default function EpilationLaser() {
   return (
     <main className="bg-cream">
       <PageMeta
-        title="Épilation laser à Venerque – Résultats durables | Soléana"
-        description="Épilation laser certifiée AESTAM à Venerque (31). Protocole adapté à votre phototype pour une peau lisse durablement. Diagnostic gratuit chez Soléana."
-        url="https://www.soleana-bienetre.com/epilation-laser"
+        title="Épilation laser à Venerque, résultats durables | Soléana"
+        description="Épilation laser certifiée AESTAM à Venerque (31). Un protocole adapté à votre phototype pour une peau lisse durablement. Diagnostic gratuit chez Soléana."
       />
-      <FAQSchema items={faqItems} pageUrl="https://www.soleana-bienetre.com/epilation-laser" />
+      <FAQSchema items={faqItems} pageUrl="/epilation-laser" />
       <ServiceSchema
         name="Épilation laser"
         description="Épilation laser certifiée AESTAM à Venerque (31). Protocole adapté à votre phototype pour une peau lisse durablement. Diagnostic gratuit."
-        url="https://www.soleana-bienetre.com/epilation-laser"
+        url="https://soleana-bienetre.com/epilation-laser"
         serviceType="Épilation laser"
       />
-      <BreadcrumbSchema items={[{ name: 'Épilation laser', url: 'https://www.soleana-bienetre.com/epilation-laser' }]} />
+      <BreadcrumbSchema items={[{ name: 'Épilation laser', url: '/epilation-laser' }]} />
       {/* ------------------------------------------------------------------ */}
       {/* HERO                                                                */}
       {/* ------------------------------------------------------------------ */}

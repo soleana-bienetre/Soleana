@@ -5,9 +5,10 @@ export default function NotFound() {
   return (
     <>
       <PageMeta
+        noindex
         title="Page introuvable – Soléana Bien-Être"
         description="Cette page n'existe pas ou a été déplacée. Retrouvez tous nos soins bien-être à Venerque sur notre site."
-        url="https://www.soleana-bienetre.com"
+        url="https://soleana-bienetre.com"
       />
       <div className="min-h-screen flex flex-col items-center justify-center bg-cream px-4 text-center">
         <p className="font-sans text-sm font-semibold text-nude-400 tracking-[0.25em] uppercase mb-4">
