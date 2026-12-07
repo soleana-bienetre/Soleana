@@ -1,9 +1,12 @@
-const { createClient } = require('@supabase/supabase-js');
+// Usage : node --env-file=.env insert_articles.js
+import { createClient } from '@supabase/supabase-js';
 
-const supabase = createClient(
-  'https://ssenglsjrkjmambtxckl.supabase.co',
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNzZW5nbHNqcmtqbWFtYnR4Y2tsIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc3NTczNzY5NCwiZXhwIjoyMDkxMzEzNjk0fQ.bUTsTejUsaNCH8YR5Dw-gyuHrgq2P_jfoykJUoGiYrg'
-);
+// La clé secrète vient du fichier .env (jamais écrite dans le code).
+const { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY } = process.env;
+if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
+  throw new Error('SUPABASE_URL et SUPABASE_SERVICE_ROLE_KEY doivent être dans le .env');
+}
+const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 
 const articles = [
   {
