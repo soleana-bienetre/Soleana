@@ -78,8 +78,30 @@ export default {
       animation: {
         'fade-up': 'fadeUp 0.6s ease-out forwards',
         'fade-in': 'fadeIn 0.8s ease-out forwards',
+        'pop-in': 'popIn 0.7s cubic-bezier(0.34, 1.4, 0.64, 1) both',
+        snow: 'snow linear infinite',
+        shine: 'shine 2.8s ease-in-out infinite',
+        wiggle: 'wiggle 2.5s ease-in-out infinite',
       },
       keyframes: {
+        popIn: {
+          '0%': { opacity: '0', transform: 'scale(0.8) translateY(40px)' },
+          '100%': { opacity: '1', transform: 'scale(1) translateY(0)' },
+        },
+        snow: {
+          '0%': { transform: 'translate3d(0, 0, 0) rotate(0deg)' },
+          '50%': { transform: 'translate3d(30px, 55vh, 0) rotate(180deg)' },
+          '100%': { transform: 'translate3d(-10px, 110vh, 0) rotate(360deg)' },
+        },
+        shine: {
+          '0%': { transform: 'translateX(0)' },
+          '60%, 100%': { transform: 'translateX(500%)' },
+        },
+        wiggle: {
+          '0%, 70%, 100%': { transform: 'rotate(0deg)' },
+          '76%, 88%': { transform: 'rotate(-14deg)' },
+          '82%, 94%': { transform: 'rotate(14deg)' },
+        },
         fadeUp: {
           '0%': { opacity: '0', transform: 'translateY(20px)' },
           '100%': { opacity: '1', transform: 'translateY(0)' },

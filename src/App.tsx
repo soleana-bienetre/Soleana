@@ -6,6 +6,7 @@ import Footer from './components/layout/Footer';
 import Home from './pages/Home'; // eager — page LCP critique, toujours la première chargée
 import CookieBanner from './components/ui/CookieBanner';
 import SitePopup from './components/ui/SitePopup';
+import OffreNoelPopup from './components/ui/OffreNoelPopup';
 import ProtectedRoute from './components/admin/ProtectedRoute';
 import { SiteImagesProvider } from './contexts/SiteImagesContext';
 import { usePlanityTracker } from './hooks/usePlanityTracker';
@@ -73,10 +74,22 @@ export function preloadPath(path: string): Promise<unknown> {
 const PageFallback = () => <div style={{ minHeight: '100vh' }} aria-hidden />;
 
 function ScrollToTop() {
-  const { pathname } = useLocation();
+  const { pathname, hash, key } = useLocation();
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [pathname]);
+    if (!hash) {
+      window.scrollTo(0, 0);
+      return;
+    }
+    // La page visée est chargée à la demande : on attend que la section existe.
+    let tries = 0;
+    const timer = window.setInterval(() => {
+      const section = document.getElementById(hash.slice(1));
+      if (!section && ++tries < 40) return;
+      window.clearInterval(timer);
+      section?.scrollIntoView();
+    }, 50);
+    return () => window.clearInterval(timer);
+  }, [pathname, hash, key]);
   return null;
 }
 
@@ -114,6 +127,7 @@ function AppLayout() {
       <Header />
       <CookieBanner />
       <SitePopup />
+      <OffreNoelPopup />
       <main className="flex-1">
         <Suspense fallback={<PageFallback />}>
           <Routes>

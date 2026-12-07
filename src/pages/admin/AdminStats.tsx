@@ -3,6 +3,8 @@ import { MousePointerClick, TrendingUp, Calendar, Award, RefreshCw, Gift, FileTe
 import AdminLayout from '../../components/admin/AdminLayout';
 import { adminRequest } from '../../lib/adminApi';
 import { getPageLabel } from '../../lib/trackClick';
+import OffrePopupStats from '../../components/admin/OffrePopupStats';
+import { OFFER_POPUP_PAGE } from '../../lib/popupStats';
 
 type ClickRow = {
   id: string;
@@ -13,6 +15,11 @@ type ClickRow = {
 
 type PageStat = { page: string; label: string; count: number };
 type DayStat = { date: string; count: number };
+
+const TABS = [
+  { id: 'planity', label: 'Réservations Planity' },
+  { id: 'popup', label: 'Pop-up offre de Noël' },
+] as const;
 
 const PLANITY_URL = 'https://www.planity.com/soleana-bien-etre-31810-venerque';
 
@@ -109,7 +116,8 @@ function SparkLine({ data }: { data: DayStat[] }) {
 }
 
 export default function AdminStats() {
-  const [clicks, setClicks] = useState<ClickRow[]>([]);
+  const [rows, setRows] = useState<ClickRow[]>([]);
+  const [tab, setTab] = useState<(typeof TABS)[number]['id']>('planity');
   const [loading, setLoading] = useState(true);
   const [lastRefresh, setLastRefresh] = useState(new Date());
 
@@ -120,12 +128,16 @@ export default function AdminStats() {
       resource: 'cta_clicks',
       order: [{ column: 'created_at', ascending: false }],
     }).catch(() => []);
-    setClicks(data);
+    setRows(data);
     setLastRefresh(new Date());
     setLoading(false);
   }
 
   useEffect(() => { load(); }, []);
+
+  // Les événements du pop-up ne sont pas des clics Planity : ils ont leur onglet.
+  const clicks = rows.filter((r) => r.page !== OFFER_POPUP_PAGE);
+  const popupRows = rows.filter((r) => r.page === OFFER_POPUP_PAGE);
 
   const now = new Date();
   const todayStr = now.toISOString().split('T')[0];
@@ -161,12 +173,18 @@ export default function AdminStats() {
     <AdminLayout>
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="font-serif text-3xl text-stone-800 font-light">Statistiques Planity</h1>
+          <h1 className="font-serif text-3xl text-stone-800 font-light">Statistiques</h1>
           <p className="text-stone-400 text-sm mt-1">
-            Clics vers la réservation en ligne ·{' '}
-            <a href={PLANITY_URL} target="_blank" rel="noopener noreferrer" className="text-nude-600 hover:underline">
-              planity.com
-            </a>
+            {tab === 'planity' ? (
+              <>
+                Clics vers la réservation en ligne ·{' '}
+                <a href={PLANITY_URL} target="_blank" rel="noopener noreferrer" className="text-nude-600 hover:underline">
+                  planity.com
+                </a>
+              </>
+            ) : (
+              'Pop-up « 30 minutes de massage crânien offertes »'
+            )}
           </p>
         </div>
         <button
@@ -179,6 +197,25 @@ export default function AdminStats() {
         </button>
       </div>
 
+      <div role="tablist" className="flex gap-6 border-b border-stone-200 mb-6">
+        {TABS.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            role="tab"
+            aria-selected={tab === t.id}
+            onClick={() => setTab(t.id)}
+            className={`-mb-px border-b-2 pb-3 text-sm font-medium transition-colors ${
+              tab === t.id ? 'border-nude-600 text-stone-800' : 'border-transparent text-stone-400 hover:text-stone-600'
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'popup' ? <OffrePopupStats rows={popupRows} loading={loading} /> : (
+      <>
       {/* KPIs */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         <KpiCard icon={MousePointerClick} label="Total clics" value={total} sub="depuis le début" accent="bg-nude-600" />
@@ -347,6 +384,8 @@ export default function AdminStats() {
           );
         })()}
       </div>
+      </>
+      )}
 
       <p className="text-xs text-stone-400 text-right mt-3">
         Dernière mise à jour : {lastRefresh.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}

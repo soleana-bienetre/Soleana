@@ -244,7 +244,7 @@ export default function Drainage() {
       </section>
 
       {/* ── La maderothérapie ─────────────────────────────────────────── */}
-      <section className="section-padding bg-stone-50" id="maderotherapie">
+      <section className="section-padding bg-stone-50 scroll-mt-20" id="maderotherapie">
         <div className="container-wide">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-14 lg:gap-20 items-center">
             {/* Image */}

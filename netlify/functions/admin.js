@@ -23,6 +23,7 @@ const PERMISSIONS = {
   site_images: ['select', 'upsert'],
   cta_clicks: ['select', 'count'],
 };
+const PAGE_SIZE = 1000;
 const UPLOAD_BUCKETS = new Set(['Images du site', 'blog-images']);
 const UPLOAD_PATH = /^(popups\/)?[\w-][\w.-]*\.webp$/;
 
@@ -70,12 +71,21 @@ export async function handler(event) {
 
     switch (body.op) {
       case 'select': {
-        let query = applyFilters(table.select(columns), filters);
-        for (const item of body.order ?? []) {
-          query = query.order(item.column, { ascending: item.ascending ?? true });
+        const build = () => (body.order ?? []).reduce(
+          (query, item) => query.order(item.column, { ascending: item.ascending ?? true }),
+          applyFilters(supabase.from(body.resource).select(columns), filters),
+        );
+        if (body.single) {
+          const { data } = await run(build().single());
+          return ok({ data });
         }
-        const { data } = await run(body.single ? query.single() : query);
-        return ok({ data });
+        // Supabase renvoie 1000 lignes au maximum par requête : on lit par tranches.
+        const rows = [];
+        for (let from = 0; ; from += PAGE_SIZE) {
+          const { data } = await run(build().range(from, from + PAGE_SIZE - 1));
+          rows.push(...data);
+          if (data.length < PAGE_SIZE) return ok({ data: rows });
+        }
       }
       case 'count': {
         const query = applyFilters(table.select('*', { count: 'exact', head: true }), filters);

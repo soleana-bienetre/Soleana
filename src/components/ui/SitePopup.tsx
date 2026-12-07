@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Gift, X, ExternalLink } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import type { Popup } from '../../lib/popups';
+import { isChristmasOfferActive } from '../../lib/offreNoel';
 
 /** Pop-up entièrement piloté depuis /admin/popup. */
 export default function SitePopup() {
@@ -34,7 +35,8 @@ export default function SitePopup() {
 
   useEffect(() => {
     if (!popup) return;
-    if (sessionStorage.getItem(seenKey)) {
+    // Pendant l'offre de Noël, seul son pop-up s'ouvre ; celui-ci reste en bouton.
+    if (isChristmasOfferActive() || sessionStorage.getItem(seenKey)) {
       setShowBadge(true);
       return;
     }
@@ -83,7 +85,7 @@ export default function SitePopup() {
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          className="fixed left-2 bottom-2 sm:left-5 sm:bottom-5 z-40 max-w-[calc(100vw-1rem)] inline-flex items-center gap-2 pl-2 pr-4 py-2 rounded-full bg-white border border-sand-300 shadow-lg shadow-stone-900/15 text-xs sm:text-sm font-medium text-stone-800 hover:shadow-xl hover:-translate-y-0.5 transition-all animate-fade-up"
+          className={`fixed left-2 sm:left-5 ${isChristmasOfferActive() ? 'bottom-16 sm:bottom-20' : 'bottom-2 sm:bottom-5'} z-40 max-w-[calc(100vw-1rem)] inline-flex items-center gap-2 pl-2 pr-4 py-2 rounded-full bg-white border border-sand-300 shadow-lg shadow-stone-900/15 text-xs sm:text-sm font-medium text-stone-800 hover:shadow-xl hover:-translate-y-0.5 transition-all animate-fade-up`}
         >
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-nude-600 text-white">
             <Gift size={16} aria-hidden />

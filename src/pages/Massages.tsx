@@ -237,7 +237,7 @@ export default function Massages() {
       {/* ══════════════════════════════════════════════════════════════════
           MASSAGE AYURVÉDIQUE ABHYANGA
       ══════════════════════════════════════════════════════════════════ */}
-      <section className="section-padding bg-white" id="abhyanga">
+      <section className="section-padding bg-white scroll-mt-20" id="abhyanga">
         <div className="container-wide">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-14 lg:gap-20 items-center">
             {/* Image */}
@@ -320,7 +320,7 @@ export default function Massages() {
       {/* ══════════════════════════════════════════════════════════════════
           MASSAGE BALINAIS
       ══════════════════════════════════════════════════════════════════ */}
-      <section className="section-padding bg-stone-50" id="balinais">
+      <section className="section-padding bg-stone-50 scroll-mt-20" id="balinais">
         <div className="container-wide">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-14 lg:gap-20 items-center">
             {/* Contenu */}
